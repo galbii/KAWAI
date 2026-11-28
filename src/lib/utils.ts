@@ -62,12 +62,20 @@ export function formatPrice(price: number, currency = 'USD'): string {
   return formatted
 }
 
+/**
+ * Timezone used for every user-facing post date. Fixed (not the visitor's or
+ * the server's local zone) so SSR and client hydration produce identical text
+ * and avoid React #418 hydration mismatches. Kawai America is LA-based.
+ */
+export const SITE_TIME_ZONE = 'America/Los_Angeles'
+
 export function formatDate(date: Date | string): string {
   const dateObj = typeof date === 'string' ? new Date(date) : date
   return dateObj.toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
+    timeZone: SITE_TIME_ZONE,
   })
 }
 

@@ -20,6 +20,7 @@ import { useLivePreview, RefreshRouteOnSave } from '@payloadcms/live-preview-rea
 import { useRouter } from 'next/navigation'
 import type { Post, User } from '@/payload-types'
 import { resolveMediaUrl } from '@/lib/payload'
+import { formatDate } from '@/lib/utils'
 import { BlogPostClient } from '@/components/blog/BlogPostClient'
 import { ReadingProgressBar } from '@/components/blog/ReadingProgressBar'
 import { StickyHeaderBar } from '@/components/blog/StickyHeaderBar'
@@ -98,11 +99,7 @@ export function LivePreviewPost({
   const hasFeaturedImage = Boolean(featuredImageUrl)
   const heroVideoUrl = post.heroVideoUrl ?? null
   const formattedDate = post.publishedDate
-    ? new Date(post.publishedDate).toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      })
+    ? formatDate(post.publishedDate)
     : null
   const authorName = getAuthorName(post)
   const categoryLabel = getCategoryLabel(post)

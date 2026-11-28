@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { motion } from 'framer-motion'
 import type { Post } from '@/payload-types'
 import { resolveMediaUrl } from '@/lib/payload'
+import { formatDate } from '@/lib/utils'
 import { BlogCardAnimated } from './BlogCardAnimated'
 
 interface BlogIndexClientProps {
@@ -39,11 +40,7 @@ export function BlogIndexClient({
       return { slug: cat.slug ?? cat.id, title: cat.title }
     }) ?? []
   const featuredDate = featuredPost?.publishedDate
-    ? new Date(featuredPost.publishedDate).toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      })
+    ? formatDate(featuredPost.publishedDate)
     : null
 
   return (
