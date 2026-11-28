@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { getSite, getSiteName, getSiteUrl } from '@/lib/site-context'
-import { Inter, Crimson_Text, Playfair_Display, Cormorant_Garamond, Noto_Sans, Oswald, Great_Vibes, Fraunces, Instrument_Sans } from "next/font/google";
 import { GoogleTagManager } from '@next/third-parties/google';
 import Script from 'next/script';
 import { Suspense } from 'react';
@@ -8,116 +7,20 @@ import { PHProvider } from './providers'
 import { CartProvider } from '@/contexts/CartContext'
 import { NuqsAdapter } from 'nuqs/adapters/next/app'
 import PageViewTracker from '../components/PageViewTracker'
+// Self-hosted fonts (woff2 in src/app/fonts/) — the build never contacts Google Fonts.
+import {
+  inter,
+  crimsonText,
+  playfairDisplay,
+  cormorantGaramond,
+  notoSans,
+  oswald,
+  greatVibes,
+  fraunces,
+  holidayDisplay,
+  instrumentSans,
+} from './fonts';
 import "./globals.css";
-
-// Primary font for body text and UI elements
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-  weight: ["300", "400", "500", "600", "700"],
-});
-
-// Elegant serif font for headings and brand elements
-const crimsonText = Crimson_Text({
-  subsets: ["latin"],
-  variable: "--font-crimson",
-  display: "optional",
-  weight: ["400", "600"],
-  style: ["normal", "italic"],
-  preload: false,
-});
-
-// Luxury display font for special brand messaging
-const playfairDisplay = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-buena-park",
-  display: "optional",
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
-  preload: false,
-});
-
-// Refined serif for artist carousel headings - Japanese-inspired elegance
-const cormorantGaramond = Cormorant_Garamond({
-  subsets: ["latin"],
-  variable: "--font-cormorant",
-  display: "swap",
-  weight: ["300", "400", "500", "600", "700"],
-  style: ["normal", "italic"],
-  preload: false,
-});
-
-// Clean sans-serif for artist carousel subheadings
-const notoSans = Noto_Sans({
-  subsets: ["latin"],
-  variable: "--font-noto",
-  display: "optional",
-  weight: ["300", "400", "500", "600"],
-  preload: false,
-});
-
-// Elegant flowing script — Grand Spring Sale hero
-const greatVibes = Great_Vibes({
-  subsets: ["latin"],
-  variable: "--font-great-vibes",
-  display: "swap",
-  weight: ["400"],
-  preload: false,
-});
-
-/**
- * Fall Promo 2026 campaign faces — the brand guidelines name exactly these two
- * and split them by job, so they are loaded as a pair and used as a pair.
- *
- *   Fraunces         headlines and campaign names ONLY, regular weight,
- *                    sentence case, never all caps.
- *   Instrument Sans  sublines, body, prices, buttons and fine print.
- *
- * `preload: false` because only /fall-financing and /fall-financing2 use them —
- * every other route would pay for a font it never paints.
- */
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  variable: "--font-fraunces",
-  display: "swap",
-  // 400 only: the guidelines forbid a bold campaign headline outright.
-  weight: ["400"],
-  preload: false,
-});
-
-/**
- * Holiday display serif — the black heavy setup lines of the store sale
- * template (/store/[storeslug]/fall-financing, kawai-holiday-financing-landing,
- * Nov 17, 2026). Fraunces again, but its own loader at 700/900 under its own
- * variable, so the Fall Promo `--font-fraunces` above stays 400-only and the
- * national /fall-financing page renders exactly as before. `preload: false`:
- * only a page that paints it downloads it. See docs/BRANDING.md.
- */
-const holidayDisplay = Fraunces({
-  subsets: ["latin"],
-  variable: "--font-holiday-display",
-  display: "swap",
-  weight: ["700", "900"],
-  preload: false,
-});
-
-const instrumentSans = Instrument_Sans({
-  subsets: ["latin"],
-  variable: "--font-instrument",
-  display: "swap",
-  weight: ["400", "500", "600"],
-  preload: false,
-});
-
-// Condensed bold display font — primary for Shigeru Kawai microsite
-const oswald = Oswald({
-  subsets: ["latin"],
-  variable: "--font-oswald",
-  display: "swap",
-  weight: ["400", "500", "600", "700"],
-  preload: false,
-});
 
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSite()
@@ -165,12 +68,10 @@ export default function RootLayout({
           type="video/mp4"
         />
         {/* Preconnect to high-priority third-party origins — saves one DNS+TCP+TLS
-            handshake per domain on first use. crossOrigin="anonymous" is required
-            for font origins (CORS). dns-prefetch is used for origins that load
-            conditionally (ad/analytics) to avoid holding open unused connections. */}
+            handshake per domain on first use. dns-prefetch is used for origins that load
+            conditionally (ad/analytics) to avoid holding open unused connections.
+            No Google Fonts preconnect: the site's fonts are self-hosted (./fonts.ts). */}
         <link rel="preconnect" href="https://www.googletagmanager.com" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://www.youtube-nocookie.com" />
         <link rel="preconnect" href="https://img.youtube.com" />
         <link rel="dns-prefetch" href="https://connect.facebook.net" />

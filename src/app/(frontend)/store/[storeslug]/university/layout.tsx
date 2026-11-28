@@ -1,29 +1,8 @@
 import type { Metadata } from "next";
-import { Barlow_Condensed, Comforter_Brush, Inter } from "next/font/google";
+import { barlowCondensed, comforterBrush, interFullRange as inter } from "@/app/fonts";
 import { WebVitals } from "./_components/WebVitals";
 import Script from "next/script";
 import "./globals.css";
-
-const barlowCondensed = Barlow_Condensed({
-  variable: "--font-tcu-display",
-  subsets: ["latin"],
-  weight: ["700", "800", "900"],
-  style: ["normal"],
-  display: "swap",
-});
-
-const comforterBrush = Comforter_Brush({
-  variable: "--font-tcu-script",
-  subsets: ["latin"],
-  weight: "400",
-  display: "swap",
-});
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://kawaius.com'),
