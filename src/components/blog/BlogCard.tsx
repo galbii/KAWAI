@@ -2,7 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { Post } from '@/payload-types'
 import { resolveMediaUrl } from '@/lib/payload'
-import { cn } from '@/lib/utils'
+import { cn, formatDate } from '@/lib/utils'
 
 interface BlogCardProps {
   post: Post
@@ -25,11 +25,7 @@ export function BlogCard({ post, className, featured }: BlogCardProps) {
   const hasImage = imageUrl && imageUrl !== ''
 
   const formattedDate = publishedDate
-    ? new Date(publishedDate).toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      })
+    ? formatDate(publishedDate)
     : null
 
   const categories =

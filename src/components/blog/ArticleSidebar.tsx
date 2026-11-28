@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { ArrowLeft, BookOpen, Calendar, Tag, X, ChevronLeft } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { Post, Category, Product } from '@/payload-types'
-import { cn } from '@/lib/utils'
+import { cn, formatDate } from '@/lib/utils'
 import { ShareButtons } from './ShareButtons'
 import { ProductReferenceBlock, type ProductReferenceBlockProps } from '@/components/blocks/ProductReferenceBlock'
 
@@ -44,14 +44,6 @@ function XIcon({ className }: { className?: string }) {
 }
 
 // ─── Utilities ────────────────────────────────────────────────────────────────
-
-function formatDate(dateString: string) {
-  return new Date(dateString).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  })
-}
 
 function estimateReadTime(post: Post): number {
   const wordCount = post.excerpt?.split(' ').length ?? 100

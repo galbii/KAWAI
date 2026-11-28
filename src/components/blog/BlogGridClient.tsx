@@ -7,7 +7,7 @@ import { useState } from 'react'
 import type { Post } from '@/payload-types'
 import { resolveMediaUrl } from '@/lib/payload'
 import { BlogCardAnimated } from './BlogCardAnimated'
-import { cn } from '@/lib/utils'
+import { cn, formatDate } from '@/lib/utils'
 import { extractYouTubeId } from '@/lib/utils/youtube'
 
 export interface BlogGridClientProps {
@@ -54,11 +54,7 @@ export function BlogGridClient({
       return { slug: cat.slug ?? cat.id, title: cat.title }
     }) ?? []
   const featuredDate = featuredPost?.publishedDate
-    ? new Date(featuredPost.publishedDate).toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      })
+    ? formatDate(featuredPost.publishedDate)
     : null
 
   return (

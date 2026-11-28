@@ -3,6 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { Post, Category } from '@/payload-types'
 import { resolveMediaUrl } from '@/lib/payload'
+import { formatDate } from '@/lib/utils'
 import { getPayloadClient } from '@/lib/payload/queries'
 
 interface RelatedPostsProps {
@@ -77,11 +78,7 @@ export async function RelatedPosts({ relatedPosts }: RelatedPostsProps) {
 
               // Format publish date
               const formattedDate = post.publishedDate
-                ? new Date(post.publishedDate).toLocaleDateString('en-US', {
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric',
-                  })
+                ? formatDate(post.publishedDate)
                 : null
 
               // Extract category data (handles both Category objects and string IDs)
