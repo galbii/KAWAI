@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
@@ -39,12 +40,21 @@ export function KawaiLogo({
 }: KawaiLogoProps) {
   const { width, height, textSize, subText } = sizeMap[size]
 
-  // Navigation context is now initialised server-side from the cookie, so the
-  // first client render always matches the server render — no hydration mismatch,
-  // no mounted guard needed.
-  const { origin, isInitialized } = useNavigationContext()
+  // The server always renders origin.isDealerLocation = false (the layout passes a
+  // static initialOrigin). NavigationContext flips it to true in a client effect on
+  // /store/* (or via the dealer cookie), and the header sits in a Suspense boundary
+  // that can hydrate after that effect has run. Gate on `mounted` so this
+  // component's first client render always matches the server HTML.
+  const { origin } = useNavigationContext()
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+  const isDealer = mounted && origin.isDealerLocation
   const contextAwareHomeUrl = homeUrl ?? '/'
-  const contextAwareAriaLabel = ariaLabel || getContextAwareAriaLabel('Kawai Piano - Home', origin)
+  const contextAwareAriaLabel =
+    ariaLabel ||
+    getContextAwareAriaLabel('Kawai Piano - Home', { ...origin, isDealerLocation: isDealer })
 
   // Handle logo click - scroll to top if already on home page
   const handleLogoClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -101,7 +111,7 @@ export function KawaiLogo({
   const parseLocationText = (dealerName?: string) => {
     // If we're on the main site (not a dealer location) and no name was explicitly
     // passed (e.g. for ca.kawaius.com branding), show just the logo
-    if (!origin.isDealerLocation && !dealerName) {
+    if (!isDealer && !dealerName) {
       return { location: '', suffix: '' }
     }
 
@@ -123,7 +133,7 @@ export function KawaiLogo({
     }
 
     // Dealer storefronts get the "Official Storefront" sub-label; site-level branding (e.g. Canada) does not
-    const suffix = origin.isDealerLocation ? 'Official Storefront' : ''
+    const suffix = isDealer ? 'Official Storefront' : ''
     return { location: locationName, suffix }
   }
 

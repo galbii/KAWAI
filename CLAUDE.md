@@ -383,9 +383,8 @@ Use shared primitives: `Modal`, `FormField`, `FormAlert` from `@/components/ui/`
 `src/contexts/NavigationContext.tsx` tracks whether a user entered via a dealer storefront (`/store/st-louis`) or the main site (`/`). The logo, nav links, and back buttons use this to return users to their origin.
 
 **Key facts:**
-- `origin.isDealerLocation` is always `false` on the server — it's only populated client-side from `sessionStorage` in a `useEffect`
-- `isInitialized` is `false` on first render (server + initial client), becomes `true` after the `useEffect` fires
-- The sessionStorage key is `kawai-navigation-origin`
+- `origin.isDealerLocation` is always `false` on the server (the layout passes a static `initialOrigin`). A client `useEffect` sets it from the pathname (`/store/[slug]`) or the `kawai-dealer-slug` cookie. No sessionStorage, no `headers()`/`cookies()` in the layout (breaks Cloudflare caching)
+- The header is in a Suspense boundary that can hydrate *after* that effect has run, so its first client render may already see `true`
 
 **Critical: hydration mismatch guard**
 
@@ -396,14 +395,14 @@ const { origin, isInitialized } = useNavigationContext()
 const [mounted, setMounted] = useState(false)
 useEffect(() => { setMounted(true) }, [])
 
-// ❌ Renders differently on server vs client if user visited a storefront before
+// ❌ Can differ from the server HTML (hydration error #418)
 const isDealerPage = origin.isDealerLocation
 
 // ✅ Server and initial client both get false; switches after mount
 const isDealerPage = mounted && origin.isDealerLocation
 ```
 
-This pattern is already applied in `KawaiLogo` — follow it for any new component using `origin.isDealerLocation`.
+This pattern is applied in `KawaiLogo` (suffix + aria-label) and `DealerCinematic` — follow it for any new component using `origin.isDealerLocation`.
 
 ---
 
@@ -725,7 +724,7 @@ Every new page in `(frontend)/` needs `generateMetadata` with `getSiteAlternates
 | **npm instead of bun** | Always use `bun` — npm causes dependency conflicts |
 | **Top-level `console.log` in payload.config.ts** | Runs on every worker spawn — use sparingly |
 | **`searchPlugin` + `storefronts`** | Storefronts use `skipSync: true` and a manual afterChange hook — the search plugin has a bug with polymorphic query parsing on the storefronts collection |
-| **`origin.isDealerLocation` in render** | Always gate on `mounted` state — server always renders `false`, client reads from sessionStorage. Skipping the guard causes React hydration error #418 |
+| **`origin.isDealerLocation` in render** | Always gate on `mounted` state — server always renders `false`, client sets it in an effect (pathname/cookie). Skipping the guard causes React hydration error #418 |
 | **PostHog double-init** | `instrumentation-client.ts` auto-runs on client boot. `PHProvider` must check `if (posthog.__loaded) return` before calling `posthog.init()` |
 | **Meta Pixel duplicate** | `MetaPixel.tsx` uses `<Script>` for init — never add a `useEffect` that also calls `fbq('init')`. The Script is the single init point |
 | **`client.ts` in Server Components** | `src/lib/payload/client.ts` uses `fetch()` — calling it from a Server Component creates a self-fetch HTTP loop. Use `queries.ts` instead |
