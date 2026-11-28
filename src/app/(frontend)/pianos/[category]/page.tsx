@@ -24,7 +24,8 @@ import {
   getFeaturedCollections,
   getPayloadClient,
 } from '@/lib/payload/queries'
-import { buildFeaturedMap, featuredRank, sortByFeatured } from '@/lib/piano/featured-sort'
+import { buildFeaturedMap, featuredRank } from '@/lib/piano/featured-sort'
+import { sortCollectionProducts } from '@/lib/piano/collection-sort'
 import { getCMSPageMetadata } from '@/lib/seo/cms-page-metadata'
 import type { Product } from '@/payload-types'
 import { getSite, getSiteUrl, getSiteAlternates, localeFromSite, type Locale } from '@/lib/site-context'
@@ -229,6 +230,7 @@ export default async function CategoryPage({ params }: CategoryPageParams) {
                 model: true,
                 name: true,
                 slug: true,
+                featured: true,
                 imageUrl: true,
                 description: true,
                 visibility: true,
@@ -240,16 +242,15 @@ export default async function CategoryPage({ params }: CategoryPageParams) {
             })
             return docs
           },
-          [`category-products-${cat}-${site}`],
+          [`category-products-v2-${cat}-${site}`],
           { tags: ['products'], revalidate: 3600 },
         )()
 
       const products = await getCategoryProducts(category)
 
-      // Float products whose collection is featured (then by collectionPriority).
-      // Stable, so visibility.sortOrder is preserved as the tiebreak within a tier.
+      // Same order as the mega menu and the CMS category grid (shared collection sort).
       const featuredMap = buildFeaturedMap(await getFeaturedCollections())
-      const sortedProducts = sortByFeatured(products, featuredMap)
+      const sortedProducts = sortCollectionProducts(products, featuredMap)
 
       const seriesMap = new Map<string, any>()
 

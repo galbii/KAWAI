@@ -9,7 +9,8 @@ import { cn } from '@/lib/utils'
 import type { CollectionForBrowser } from '@/lib/payload/queries'
 import { FeaturedCollectionsCarousel } from '@/components/piano/featured-collections-carousel'
 import type { NavCollection } from '@/lib/payload/products-navigation'
-import { buildFeaturedMap, compareByFeatured } from '@/lib/piano/featured-sort'
+import { buildFeaturedMap } from '@/lib/piano/featured-sort'
+import { sortCategoryProducts } from '@/lib/piano/category-product-sort'
 import { BackgroundYouTube } from '@/components/ui/background-youtube'
 
 export interface CatalogProduct {
@@ -18,6 +19,8 @@ export interface CatalogProduct {
   modelLabel?: string | null
   name?: string | null
   slug: string
+  /** Product-level editor override — leads the shared collection order. */
+  featured?: boolean | null
   status?: string | null
   shopifyStatus?: string | null
   type?: string | null
@@ -615,31 +618,8 @@ export default function PianoPagesBrowser({ products, collections, heading, cate
       )
     }
 
-    switch (sort) {
-      case 'default':
-        // Products in a featured collection float up (even at default priority 0),
-        // then sort by the highest collectionPriority among their featured collections.
-        items.sort((a, b) => compareByFeatured(a, b, featuredPriorityMap))
-        break
-      case 'name-asc':
-        items.sort((a, b) => (a.model ?? '').localeCompare(b.model ?? ''))
-        break
-      case 'price-asc':
-        items.sort((a, b) => (a.price?.msrp ?? 0) - (b.price?.msrp ?? 0))
-        break
-      case 'price-desc':
-        items.sort((a, b) => (b.price?.msrp ?? 0) - (a.price?.msrp ?? 0))
-        break
-    }
-
-    // Always float items with a price above items without one
-    items.sort((a, b) => {
-      const aMsrp = site === 'cad' ? (a.priceCAD?.price ?? a.priceCAD?.msrp ?? a.price?.msrp) : a.price?.msrp
-      const bMsrp = site === 'cad' ? (b.priceCAD?.price ?? b.priceCAD?.msrp ?? b.price?.msrp) : b.price?.msrp
-      const aHas = (aMsrp != null || a.salePrice != null) ? 0 : 1
-      const bHas = (bMsrp != null || b.salePrice != null) ? 0 : 1
-      return aHas - bHas
-    })
+    // "Recommended" = the mega menu's order exactly; other sorts unchanged.
+    items = sortCategoryProducts(items, sort, featuredPriorityMap, site)
 
     // Legacy/discontinued products always sort to the bottom
     if (showLegacy) {
