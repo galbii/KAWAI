@@ -7,7 +7,8 @@
  * grid stops matching the mega menu order.
  */
 
-import type { CollectionForBrowser } from '@/lib/payload/queries'
+import type { CollectionForBrowser, FeaturedCollection } from '@/lib/payload/queries'
+import { buildFeaturedMap } from './featured-sort'
 
 export const CATEGORY_COLLECTIONS_SELECT = {
   title: true,
@@ -52,4 +53,18 @@ export function toCategoryCollection(d: CategoryCollectionDoc): CollectionForBro
     fontFamily: (d.fontFamily as string | null | undefined) ?? null,
     bannerSize: (d.bannerSize as string | null | undefined) ?? null,
   }
+}
+
+/**
+ * Featured map for the category grid's "Recommended" sort. Uses every featured
+ * collection (getFeaturedCollections), the same set the mega menu uses — a
+ * product can sit in a featured collection tagged for another category (hybrid
+ * GL30ATX2 in the grand-tagged gl-series). Falls back to the category-scoped
+ * collections only when the full list isn't passed.
+ */
+export function buildCategoryFeaturedMap(
+  allFeatured: FeaturedCollection[] | null | undefined,
+  categoryCollections: CollectionForBrowser[] | null | undefined,
+): Map<string, number> {
+  return buildFeaturedMap(allFeatured ?? categoryCollections ?? [])
 }

@@ -6,10 +6,10 @@ import Image from 'next/image'
 import { motion, AnimatePresence, LayoutGroup } from 'framer-motion'
 import { Search, ChevronDown, X, SlidersHorizontal } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { CollectionForBrowser } from '@/lib/payload/queries'
+import type { CollectionForBrowser, FeaturedCollection } from '@/lib/payload/queries'
 import { FeaturedCollectionsCarousel } from '@/components/piano/featured-collections-carousel'
 import type { NavCollection } from '@/lib/payload/products-navigation'
-import { buildFeaturedMap } from '@/lib/piano/featured-sort'
+import { buildCategoryFeaturedMap } from '@/lib/piano/category-collections'
 import { sortCategoryProducts } from '@/lib/piano/category-product-sort'
 import { BackgroundYouTube } from '@/components/ui/background-youtube'
 
@@ -55,6 +55,8 @@ function isLegacyProduct(product: Pick<CatalogProduct, 'status' | 'shopifyStatus
 interface Props {
   products: CatalogProduct[]
   collections?: CollectionForBrowser[]
+  /** Every featured collection (any category) — drives the Recommended sort like the mega menu. */
+  allFeaturedCollections?: FeaturedCollection[]
   heading?: string | null
   category?: 'digital' | 'grand' | 'upright' | 'hybrid' | null
   site?: 'us' | 'cad'
@@ -517,7 +519,7 @@ function MobileFilterSheet({
 
 /* ── Main Component ────────────────────────────────────────────── */
 
-export default function PianoPagesBrowser({ products, collections, heading, category, site = 'us' }: Props) {
+export default function PianoPagesBrowser({ products, collections, allFeaturedCollections, heading, category, site = 'us' }: Props) {
   const [search, setSearch] = useState('')
   const [activeCollection, setActiveCollection] = useState<string>('All')
   const [sort, setSort] = useState<string>('default')
@@ -568,10 +570,11 @@ export default function PianoPagesBrowser({ products, collections, heading, cate
     return (found as CollectionForBrowser | undefined) ?? null
   }, [activeCollection, visibleCollections])
 
-  // Map of collection handle → priority for featured collections (used by default sort)
+  // Map of collection handle → priority for featured collections (used by default sort).
+  // Built from all featured collections, as the mega menu does.
   const featuredPriorityMap = useMemo(
-    () => buildFeaturedMap(collections ?? []),
-    [collections],
+    () => buildCategoryFeaturedMap(allFeaturedCollections, collections),
+    [allFeaturedCollections, collections],
   )
 
   const featuredCollections = useMemo((): NavCollection[] => {

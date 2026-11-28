@@ -1,4 +1,4 @@
-import { getCollectionsForCategory, getCatalogProductsByCategory } from '@/lib/payload/queries'
+import { getCollectionsForCategory, getCatalogProductsByCategory, getFeaturedCollections } from '@/lib/payload/queries'
 import { getSite } from '@/lib/site-context'
 import { CollectionVideoCarousel } from '@/components/piano/CollectionVideoCarousel'
 import PianoPagesBrowser from '@/components/piano/PianoPagesBrowser'
@@ -24,9 +24,12 @@ export default async function PianoPagesBlock({
   if (!category) return null
 
   const site = await getSite()
-  const [products, collections] = await Promise.all([
+  const [products, collections, allFeaturedCollections] = await Promise.all([
     getCatalogProductsByCategory(category, site),
     getCollectionsForCategory(category),
+    // All featured collections (any category), like the mega menu — a hybrid can
+    // sit in a grand-tagged featured collection (e.g. GL30ATX2 in gl-series).
+    getFeaturedCollections(),
   ])
 
   const carouselCollections = collections.filter(
@@ -69,7 +72,7 @@ export default async function PianoPagesBlock({
           </SectionHeading>
         </div>
       )}
-      <PianoPagesBrowser products={products} collections={collections} heading={heading ?? null} category={category} site={site} />
+      <PianoPagesBrowser products={products} collections={collections} allFeaturedCollections={allFeaturedCollections} heading={heading ?? null} category={category} site={site} />
     </section>
   )
 }

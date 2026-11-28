@@ -10,7 +10,7 @@ import { describe, test, expect } from 'bun:test'
 import { sortNavProducts } from '@/lib/navigation/nav-product-sort'
 import { buildFeaturedMap } from './featured-sort'
 import { sortCategoryProducts } from './category-product-sort'
-import { CATEGORY_COLLECTIONS_SELECT, toCategoryCollection } from './category-collections'
+import { CATEGORY_COLLECTIONS_SELECT, buildCategoryFeaturedMap, toCategoryCollection } from './category-collections'
 
 /** Simulates payload.find with `select`: only selected keys come back. */
 function applySelect(doc: Record<string, unknown>, select: Record<string, boolean>) {
@@ -88,5 +88,43 @@ describe('category page featured map (getCollectionsForCategory path)', () => {
   test('missing priority maps to null (default 0), not undefined', () => {
     const mapped = toCategoryCollection({ title: 'X', handle: 'x', featured: true })
     expect(mapped.collectionPriority).toBeNull()
+  })
+})
+
+describe('category grid uses all featured collections, like the menu', () => {
+  // Live data shape (2026-11-27): gl-series is featured but tagged only "grand".
+  const allFeatured = [
+    { handle: 'novus-series', featured: true, collectionPriority: 99 },
+    { handle: 'gl-series', featured: true, collectionPriority: 0 },
+  ]
+  const hybridScoped = [toCategoryCollection({ title: 'Novus', handle: 'novus-series', featured: true, collectionPriority: 99 })]
+
+  const hybrid = [
+    product('NV6', ['novus-series']),
+    product('GL10-ATX4', ['anytime-pianos']),
+    product('GL30ATX2', ['gl-series']),
+    product('GL-30 AURES 2', ['gl-series', 'aures']),
+  ]
+  const toNav = (p: ReturnType<typeof product>) => ({
+    id: p.id,
+    model: p.model,
+    title: p.name,
+    isFeatured: false,
+    collectionIds: p.shopifyCollections.map((c) => c.handle),
+  })
+
+  test('hybrid: GL-30 derivatives in grand-tagged gl-series rank as in the menu', () => {
+    const map = buildCategoryFeaturedMap(allFeatured, hybridScoped)
+    const grid = sortCategoryProducts(hybrid, 'default', map).map((p) => p.model)
+    const menu = sortNavProducts(hybrid.map(toNav), buildFeaturedMap(allFeatured)).map((p) => p.model)
+    expect(grid).toEqual(menu)
+    expect(grid).toEqual(['NV6', 'GL30ATX2', 'GL-30 AURES 2', 'GL10-ATX4'])
+  })
+
+  test('the category-scoped list alone would miss that boost (why allFeatured is passed)', () => {
+    const scopedOnly = buildCategoryFeaturedMap(undefined, hybridScoped)
+    expect(sortCategoryProducts(hybrid, 'default', scopedOnly).map((p) => p.model)).toEqual([
+      'NV6', 'GL10-ATX4', 'GL30ATX2', 'GL-30 AURES 2',
+    ])
   })
 })
