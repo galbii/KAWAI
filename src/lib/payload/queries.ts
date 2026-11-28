@@ -2744,6 +2744,7 @@ export function getCatalogProductsByCategory(
     model: string
     name?: string | null
     slug: string
+    featured?: boolean | null
     status?: string | null
     type?: string | null
     category?: string | null
@@ -2802,6 +2803,7 @@ export function getCatalogProductsByCategory(
           model: true,
           name: true,
           slug: true,
+          featured: true,
           status: true,
           shopify: true,
           type: true,
@@ -2823,6 +2825,7 @@ export function getCatalogProductsByCategory(
         model: doc.model,
         name: doc.name ?? null,
         slug: doc.slug ?? '',
+        featured: doc.featured === true,
         status: doc.status ?? null,
         shopifyStatus: (doc as any).shopify?.shopifyStatus ?? null,
         type: doc.type ?? null,
@@ -2875,7 +2878,7 @@ export function getCatalogProductsByCategory(
           : null,
       }))
     },
-    ['catalog-products-by-category-v3', category, site],
+    ['catalog-products-by-category-v4', category, site],
     { tags: ['products', `products-category-${category}`], revalidate: 3600 },
   )()
 }
