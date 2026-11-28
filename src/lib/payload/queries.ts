@@ -1,4 +1,5 @@
 import 'server-only'
+import { CATEGORY_COLLECTIONS_SELECT, toCategoryCollection } from '@/lib/piano/category-collections'
 
 import { getPayload } from 'payload'
 import type { Payload, Where } from 'payload'
@@ -2682,49 +2683,14 @@ export function getCollectionsForCategory(
         where: {
           pianoCategories: { contains: category },
         },
-        select: {
-          title: true,
-          handle: true,
-          pianoCategories: true,
-          featured: true,
-          youtubeUrl: true,
-          media: true,
-          imageUrl: true,
-          heading: true,
-          subheading: true,
-          textColor: true,
-          textAlignment: true,
-          overlayOpacity: true,
-          headingSize: true,
-          fontFamily: true,
-          bannerSize: true,
-        },
+        select: CATEGORY_COLLECTIONS_SELECT,
         depth: 1,
         limit: 100,
       })
-      return result.docs.map((d) => {
-        const mediaObjectUrl =
-          d.media && typeof d.media === 'object' ? ((d.media as any).url as string | null | undefined) ?? null : null
-        return {
-          title: d.title,
-          handle: d.handle,
-          pianoCategories: (d.pianoCategories as string[] | null) ?? null,
-          featured: (d.featured as boolean | null | undefined) ?? null,
-          youtubeUrl: (d.youtubeUrl as string | null | undefined) ?? null,
-          mediaUrl: mediaObjectUrl,
-          imageUrl: (d.imageUrl as string | null | undefined) ?? null,
-          heading: (d.heading as string | null | undefined) ?? null,
-          subheading: (d.subheading as string | null | undefined) ?? null,
-          textColor: (d.textColor as string | null | undefined) ?? null,
-          textAlignment: (d.textAlignment as string | null | undefined) ?? null,
-          overlayOpacity: (d.overlayOpacity as number | null | undefined) ?? null,
-          headingSize: (d.headingSize as string | null | undefined) ?? null,
-          fontFamily: (d.fontFamily as string | null | undefined) ?? null,
-          bannerSize: (d.bannerSize as string | null | undefined) ?? null,
-        }
-      })
+      // Mapping lives in category-collections.ts — it must carry collectionPriority.
+      return result.docs.map((d) => toCategoryCollection(d as unknown as Parameters<typeof toCategoryCollection>[0]))
     },
-    ['collections-for-category', category],
+    ['collections-for-category-v2', category],
     { tags: ['collections', `collection-category-${category}`], revalidate: 3600 },
   )()
 }
