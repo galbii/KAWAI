@@ -1,21 +1,20 @@
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { getJobBySlug, getAllJobSlugs, getRecentJobs } from '@/lib/payload/queries'
+import { getJobBySlug, getRecentJobs } from '@/lib/payload/queries'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { JobDetailHero } from '@/components/careers/JobDetailHero'
 import { JobDetailSidebar } from '@/components/careers/JobDetailSidebar'
 import { JobDetailFooter } from '@/components/careers/JobDetailFooter'
 import { MobileApplyBar } from '@/components/careers/MobileApplyBar'
 
-export const revalidate = 3600
+// The site header/footer read request headers (x-site), so this route can never be
+// static. Without this, a build that runs while no job is open gets an empty
+// generateStaticParams, Next assumes the route is static, and every job URL 500s
+// with DYNAMIC_SERVER_USAGE until the next deploy.
+export const dynamic = 'force-dynamic'
 
 interface Props {
   params: Promise<{ slug: string }>
-}
-
-export async function generateStaticParams() {
-  const jobs = await getAllJobSlugs()
-  return jobs.map((j) => ({ slug: j.slug ?? '' })).filter((j) => j.slug !== '')
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
