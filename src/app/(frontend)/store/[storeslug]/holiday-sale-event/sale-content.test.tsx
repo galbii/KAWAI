@@ -147,8 +147,8 @@ describe('store holiday-sale-event v1 rep edits: the factory-boxed section', () 
 describe('store holiday-sale-event: the credit advertisement stays with its disclosure', () => {
   const fin = sale.promos.find((p) => p.id === 'financing')
 
-  it('heads the financing spread "0% financing on every products" (verbatim, Dec 2, 2026), with no Synchrony or term fine print (v2 edits)', () => {
-    expect(fin?.heading).toEqual({ kind: 'text', text: '0% financing on every products' })
+  it('heads the financing spread "0% financing on every product" (verbatim, Dec 2, 2026), with no Synchrony or term fine print (v2 edits)', () => {
+    expect(fin?.heading).toEqual({ kind: 'text', text: '0% financing on every product' })
     expect(fin?.heading).toEqual({ kind: 'text', text: holidayFinancing.heading })
     expect(fin?.storeContact).toEqual({ lead: 'Contact the store' })
     expect(fin?.note).toBeUndefined()
@@ -157,7 +157,7 @@ describe('store holiday-sale-event: the credit advertisement stays with its disc
   })
 
   // kawai-store-clearance-banner (Dec 2, 2026): the hero's announcement band
-  // carries the client's "0% financing on every products" by request, so it is
+  // carries the client's "0% financing on every product" by request, so it is
   // the one deliberate exception and is not in the list below. It stays out of
   // the title and meta description (see the announcement tests).
   it('puts no rate figure in the hero (outside the announcement band), the intro, the highlights or the moments (metadata reuses hero + intro)', () => {
@@ -632,10 +632,10 @@ describe('store holiday-sale-event: the clearance announcement band (kawai-store
       </LeadCampaignProvider>,
     )
 
-  it('carries the client\'s two lines verbatim, typos included', () => {
+  it('carries the client\'s clearance line verbatim and the financing line as "every product" (user, Dec 2, 2026)', () => {
     expect(CLEARANCE_LINE).toBe('Factory demand immediate clearance')
-    expect(FINANCING_LINE).toBe('0% financing on every products')
-    expect(STORE_ANNOUNCEMENT).toEqual(['Factory demand immediate clearance', '0% financing on every products'])
+    expect(FINANCING_LINE).toBe('0% financing on every product')
+    expect(STORE_ANNOUNCEMENT).toEqual(['Factory demand immediate clearance', '0% financing on every product'])
     expect(sale.hero.announcement).toEqual(STORE_ANNOUNCEMENT)
   })
 
@@ -651,7 +651,7 @@ describe('store holiday-sale-event: the clearance announcement band (kawai-store
     expect(band).toBeLessThan(html.search(/<h1[\s>]/))
     expect(html).not.toContain(HERO_BADGE.lead)
     expect(html).toContain('>Factory demand immediate clearance<')
-    expect(html).toContain('>0% financing on every products<')
+    expect(html).toContain('>0% financing on every product<')
     expect(html.match(/<h1[\s>]/g)?.length).toBe(1)
     expect(html.match(/<h2[\s>]/g)).toBeNull()
   })

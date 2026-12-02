@@ -48,10 +48,10 @@ describe('holiday sale banner: content and CTA', () => {
   } as const
 
   for (const slug of STORES) {
-    it(`${slug}: 0% financing on every products, Request Inventory + Call Now on its own phone, link to its /holiday-sale-event`, () => {
+    it(`${slug}: 0% financing on every product, Request Inventory + Call Now on its own phone, link to its /holiday-sale-event`, () => {
       const html = render({ storeslug: slug, storefront: HOLIDAY_STOREFRONT_FIXTURES[slug] as never, now: before })
       const name = (HOLIDAY_STOREFRONT_FIXTURES[slug] as { showroomInfo: { name: string } }).showroomInfo.name
-      expect(html).toContain('0% financing on every products')
+      expect(html).toContain('0% financing on every product')
       // kawai-store-clearance-banner fix 2: the clearance line over the h2, not a heading.
       expect(html).toMatch(/<p[^>]*>Factory demand immediate clearance<\/p>\s*<h2/)
       expect(html).toContain(`Kawai ${name} · Holiday Sale Event`)

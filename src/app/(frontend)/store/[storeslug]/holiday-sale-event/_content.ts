@@ -35,7 +35,7 @@ export { REQUEST_LABEL }
  *    Two exceptions, both this page's own and both leaving /fall-financing
  *    unchanged:
  *    - The financing promo (v2 edits, Chance, Nov 20, 2026) is the one line
- *      "0% financing on every products" (Dec 2, 2026; was "every model") from `./financing.ts`, with no lender,
+ *      "0% financing on every product" (Dec 2, 2026; was "every model") from `./financing.ts`, with no lender,
  *      term or example fine print. It replaced this page's 36-month terms
  *      (Nov 19) on Chance's call.
  *    - The close's line (same edits) names the showroom: "Contact our
@@ -117,8 +117,9 @@ export const FACTORY_DIRECT = 'Factory-direct Kawai Pianos'
  * The hero announcement band (kawai-store-clearance-banner, client request
  * via Chance, Dec 2, 2026): "Please immediately add the following messages to
  * the landing pages below; "Factory demand immediate clearance" / "0%
- * financing on every products"". Both lines VERBATIM, typos included, on the
- * user's call: do not correct them. The financing line is holidayFinancing's
+ * financing on every products"". The clearance line is VERBATIM on the
+ * user's call: do not correct it. The financing line drops the client's "s"
+ * ("every product"), also on the user's call (Dec 2, 2026). The financing line is holidayFinancing's
  * heading, so the band and the financing spread can never disagree.
  */
 export const CLEARANCE_LINE = 'Factory demand immediate clearance'
