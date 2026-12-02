@@ -11,7 +11,9 @@ import { FacilityRentalsSection } from '@/components/storefronts/facility-rental
 import { TuningRepairSection } from '@/components/storefronts/tuning-repair-section'
 import { SimpleCustomerSignup } from "@/components/forms/SimpleCustomerSignup";
 import { DeadlineDock, BackToSchoolPromo } from "@/components/back-to-school";
-import { HolidaySaleBanner } from "@/components/holiday-sale";
+import { HolidaySaleBanner, holidayDaysUntilDeadline } from "@/components/holiday-sale";
+import { SaleAnnouncement } from "@/components/sale-template/SaleAnnouncement";
+import { STORE_ANNOUNCEMENT } from "./holiday-sale-event/_content";
 import { getStorefrontBySlugDirect, getHomePageDataDirect } from "@/lib/payload/queries";
 import { LocalBusinessSchema } from "@/components/seo/LocalBusinessSchema";
 import { AdminBarDoc } from '@/components/layout/AdminBarDoc';
@@ -295,6 +297,12 @@ async function StorefrontContent({ storeslug }: { storeslug: string }) {
             showroom name as the single top-level heading for assistive tech. */}
         <h1 className="sr-only">{rawStorefrontData?.locationName ?? 'Kawai Showroom'}</h1>
 
+        {/* kawai-store-clearance-banner fix 2 (Chance, Dec 2, 2026): the
+            client's two lines, verbatim, in the same slim strip as the holiday
+            page hero. Same storefronts and same deadline as HolidaySaleBanner
+            below; renders nothing after Dec 31, 2026 23:59:59. */}
+        {holidayDaysUntilDeadline() > 0 && <SaleAnnouncement lines={STORE_ANNOUNCEMENT} />}
+
         {/* News Carousel Section */}
         <NewsCarousel {...(storefrontData?.newsCarouselSection && { data: storefrontData.newsCarouselSection })} />
 
@@ -307,7 +315,7 @@ async function StorefrontContent({ storeslug }: { storeslug: string }) {
         />
 
         {/* Holiday sale banner — under the hero, styled like the
-            /holiday-sale-event hero; 0% financing on every model, Request
+            /holiday-sale-event hero; 0% financing on every products, Request
             Inventory (the holiday page's lead form) and Call Now (this store's
             phone); renders nothing after Dec 31, 2026 23:59:59 */}
         <HolidaySaleBanner

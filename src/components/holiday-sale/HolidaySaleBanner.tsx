@@ -4,6 +4,7 @@ import { toSaleStore, type StorefrontLike } from '@/components/sale-template/sto
 import { DISPLAY, SANS } from '@/components/sale-template/tokens'
 import { PROGRAM_END } from '@/app/(frontend)/fall-financing/_components/campaign'
 import { holidayFinancing } from '@/app/(frontend)/store/[storeslug]/holiday-sale-event/financing'
+import { CLEARANCE_LINE } from '@/app/(frontend)/store/[storeslug]/holiday-sale-event/_content'
 import { REQUEST_LABEL } from '@/app/(frontend)/store/[storeslug]/holiday-sale-event/labels'
 import { STORE_SALE_PATH } from '@/app/(frontend)/store/[storeslug]/holiday-sale-event/sale-path'
 import { StoreLeadProvider } from '@/app/(frontend)/store/[storeslug]/holiday-sale-event/StoreLeadProvider'
@@ -38,7 +39,8 @@ const CALL_LABEL = 'Call Now'
  * tel: link to this store's own phone, left out when the record has none.
  *
  * Content is the approved holiday offer only: 0% financing on every products
- * (verbatim client copy since kawai-store-clearance-banner, Dec 2, 2026)
+ * (verbatim client copy since kawai-store-clearance-banner, Dec 2, 2026),
+ * under the client's "Factory demand immediate clearance" line (fix 2)
  * (holidayFinancing.heading, the same line the sale page prints) and contacting
  * the store. No rates, lender terms, rebates, SH-9 or lessons.
  *
@@ -69,8 +71,18 @@ export function HolidaySaleBanner({ storeslug, storefront, testMode = false, now
           <span aria-hidden className="h-px w-8 bg-kawai-red" />
         </p>
 
+        {/* kawai-store-clearance-banner fix 2 (Chance, Dec 2, 2026): the
+            client's clearance line, verbatim, as a small line over the
+            financing heading. Not a heading. kawai-red-700 on pearl ~6.2:1. */}
+        <p
+          className="mt-7 text-[0.85rem] font-semibold uppercase tracking-[0.2em] text-kawai-red-700 sm:text-[0.95rem]"
+          style={{ fontFamily: SANS }}
+        >
+          {CLEARANCE_LINE}
+        </p>
+
         <h2
-          className="mt-7 max-w-3xl text-balance leading-[1.02] text-kawai-black"
+          className="mt-3 max-w-3xl text-balance leading-[1.02] text-kawai-black"
           style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: 'clamp(2.3rem, 6.5vw, 4.6rem)' }}
         >
           {holidayFinancing.heading}

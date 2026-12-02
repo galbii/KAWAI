@@ -161,6 +161,10 @@ const SECTION_IDS = {
  */
 export const FACTORY_BOXED: SaleChecklist = {
   id: SECTION_IDS.factoryBoxed,
+  // kawai-store-clearance-banner fix 2 (Chance, Dec 2, 2026): the client's
+  // clearance line, verbatim, as a small line over the reps' headline. The
+  // reps' heading and bullets are unchanged.
+  eyebrow: CLEARANCE_LINE,
   heading: 'Brand-new, factory-boxed Kawai grand, upright and digital pianos, with exceptional year-end opportunities',
   items: ['Brand-new, factory-boxed instruments', 'Grand, upright, and digital pianos.', 'Kawai Factory Warranty.'],
 }
@@ -230,10 +234,11 @@ export const fallFinancingSale: SaleContent = {
     // the buttons are gone. The sale-event date stays as the one support line;
     // financing and the other offers keep their own dates in their spreads.
     // kawai-store-clearance-banner (Dec 2, 2026): the client's two lines in a
-    // bold band at the very top of the hero.
+    // slim strip at the very top of the hero (fix 2: cleaner, more discreet).
     // Same task, Chance, Dec 2, 2026: "can we remove the limited time offer".
     // The hero's "Limited Time Offer" badge band is gone; the announcement
-    // band is the hero's only strip. HERO_BADGE stays for the close's eyebrow.
+    // band is the hero's only strip. Fix 2 drops the close's eyebrow too;
+    // HERO_BADGE stays exported for the tests and the v1 history only.
     announcement: STORE_ANNOUNCEMENT,
     lockup: HEADLINES.hero,
     support: SALE_EVENT.offers,
@@ -256,8 +261,10 @@ export const fallFinancingSale: SaleContent = {
   // band does not repeat itself. The body is the per-store showroom line.
   // v4: the close opens on a red band with the badge words and the sale's
   // end line, so it does not repeat the hero's line word for word.
+  // kawai-store-clearance-banner fix 2 (Chance, Dec 2, 2026): the close's
+  // "Limited Time Offer" eyebrow is gone too, so the phrase is nowhere on the
+  // page. The red band carries the sale's end line alone.
   close: {
-    eyebrow: `${HERO_BADGE.lead} ${HERO_BADGE.script}`,
     heading: SALE_EVENT.ends,
     body: CLOSE_BODY,
     lockup: HEADLINES.instrumental,

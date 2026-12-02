@@ -61,12 +61,14 @@ export function SaleClose({
     <section aria-labelledby="sale-close" style={{ fontFamily: SANS }}>
       <div className="bg-kawai-red px-5 py-12 text-center text-white sm:px-10 sm:py-16">
         <PromoReveal className="mx-auto max-w-3xl">
-          <p data-reveal="rise" className="text-xs font-semibold uppercase tracking-[0.3em] text-white">
-            {close.eyebrow}
-          </p>
+          {close.eyebrow && (
+            <p data-reveal="rise" className="mb-4 text-xs font-semibold uppercase tracking-[0.3em] text-white">
+              {close.eyebrow}
+            </p>
+          )}
           <p
             data-reveal="rise"
-            className="mx-auto mt-4 max-w-xl text-balance text-[clamp(1.6rem,3.4vw,2.4rem)] leading-tight text-white"
+            className="mx-auto max-w-xl text-balance text-[clamp(1.6rem,3.4vw,2.4rem)] leading-tight text-white"
             style={{ fontFamily: DISPLAY, fontWeight: 900 }}
           >
             {close.heading}
