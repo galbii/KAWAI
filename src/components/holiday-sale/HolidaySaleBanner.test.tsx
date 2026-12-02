@@ -48,15 +48,15 @@ describe('holiday sale banner: content and CTA', () => {
   } as const
 
   for (const slug of STORES) {
-    it(`${slug}: 0% financing on every product, Request Inventory + Call Now on its own phone, link to its /holiday-sale-event`, () => {
+    it(`${slug}: 0% financing on every product, Call Now on its own phone (no Request Inventory, fix 4), link to its /holiday-sale-event`, () => {
       const html = render({ storeslug: slug, storefront: HOLIDAY_STOREFRONT_FIXTURES[slug] as never, now: before })
       const name = (HOLIDAY_STOREFRONT_FIXTURES[slug] as { showroomInfo: { name: string } }).showroomInfo.name
       expect(html).toContain('0% financing on every product')
       // kawai-store-clearance-banner fix 2: the clearance line over the h2, not a heading.
       expect(html).toMatch(/<p[^>]*>Factory demand immediate clearance<\/p>\s*<h2/)
       expect(html).toContain(`Kawai ${name} · Holiday Sale Event`)
-      expect(html).toContain('data-cta="request-inventory"')
-      expect(html).toContain('Request Inventory')
+      expect(html).not.toContain('data-cta="request-inventory"')
+      expect(html).not.toMatch(/Request Inventory/i)
       expect(html).toContain('data-cta="call-now"')
       expect(html).toContain(`href="${tels[slug]}"`)
       expect(html).toContain('Call Now')
@@ -67,7 +67,7 @@ describe('holiday sale banner: content and CTA', () => {
     })
   }
 
-  it('matches the event-page hero: cream field, display serif headline, red Request Inventory', () => {
+  it('matches the event-page hero: cream field, display serif headline, solid red Call Now (fix 4)', () => {
     const html = render({ storeslug: 'dallas', storefront: HOLIDAY_STOREFRONT_FIXTURES.dallas as never, now: before })
     const section = html.slice(html.indexOf('<section'), html.indexOf('>', html.indexOf('<section')))
     expect(section).toContain('bg-kawai-pearl')
@@ -75,8 +75,8 @@ describe('holiday sale banner: content and CTA', () => {
     const h2 = html.slice(html.indexOf('<h2'), html.indexOf('</h2>'))
     expect(h2).toContain('--font-holiday-display')
     expect(h2).toContain('font-weight:900')
-    const request = html.slice(html.indexOf('data-cta="request-inventory"') - 200, html.indexOf('data-cta="request-inventory"') + 400)
-    expect(request).toContain('bg-kawai-red')
+    const call = html.slice(html.indexOf('data-cta="call-now"'), html.indexOf('</a>', html.indexOf('data-cta="call-now"')))
+    expect(call).toContain('bg-kawai-red')
     // The source uses the hero's own pair and the holiday page's lead form, no new form.
     const src = readFileSync('src/components/holiday-sale/HolidaySaleBanner.tsx', 'utf8')
     expect(src).toContain('<SaleCtaPair')
@@ -85,11 +85,13 @@ describe('holiday sale banner: content and CTA', () => {
     expect(src).not.toContain('RuledGround')
   })
 
-  it('leaves Call Now out when the store has no phone', () => {
+  it('leaves the button row out when the store has no phone (no Request Inventory since fix 4)', () => {
     const html = render({ storeslug: 'denver', storefront: { showroomInfo: { name: 'Denver' } }, now: before })
     expect(html).not.toContain('tel:')
     expect(html).not.toContain('data-cta="call-now"')
-    expect(html).toContain('data-cta="request-inventory"')
+    expect(html).not.toContain('data-cta="request-inventory"')
+    expect(html).not.toContain('data-sale-cta')
+    expect(html).toContain('href="/store/denver/holiday-sale-event"')
   })
 
   it('carries no SH-9, rebates, lessons, rates or lender terms', () => {

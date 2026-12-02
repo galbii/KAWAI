@@ -234,8 +234,14 @@ export interface SaleCloseContent {
  * secondary is the store's tel: link labelled `SaleContent.callLabel`.
  */
 export interface SaleCta {
-  /** Primary button label, e.g. "Request Inventory". */
-  requestLabel: string
+  /**
+   * Primary button label, e.g. "Request Inventory". Optional
+   * (kawai-store-clearance-banner fix 4, client via Chance, Dec 2, 2026:
+   * "please remove "request inventory""): omitted, no Request Inventory
+   * button renders anywhere (hero, location band, offer index, spreads,
+   * close, phone bar) and Call Now stands alone as the solid primary.
+   */
+  requestLabel?: string | undefined
   /** One approved line set above the mid-page pair. */
   leadIn: string
   /**

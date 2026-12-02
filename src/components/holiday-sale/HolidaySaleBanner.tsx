@@ -1,11 +1,10 @@
 import Link from 'next/link'
 import { SaleCtaPair } from '@/components/sale-template/SaleCtas'
-import { toSaleStore, type StorefrontLike } from '@/components/sale-template/store'
+import { telHref, toSaleStore, type StorefrontLike } from '@/components/sale-template/store'
 import { DISPLAY, SANS } from '@/components/sale-template/tokens'
 import { PROGRAM_END } from '@/app/(frontend)/fall-financing/_components/campaign'
 import { holidayFinancing } from '@/app/(frontend)/store/[storeslug]/holiday-sale-event/financing'
 import { CLEARANCE_LINE } from '@/app/(frontend)/store/[storeslug]/holiday-sale-event/_content'
-import { REQUEST_LABEL } from '@/app/(frontend)/store/[storeslug]/holiday-sale-event/labels'
 import { STORE_SALE_PATH } from '@/app/(frontend)/store/[storeslug]/holiday-sale-event/sale-path'
 import { StoreLeadProvider } from '@/app/(frontend)/store/[storeslug]/holiday-sale-event/StoreLeadProvider'
 import { holidayDaysUntilDeadline } from './campaign'
@@ -37,6 +36,9 @@ const CALL_LABEL = 'Call Now'
  * hero's own pair: solid Kawai red Request Inventory, which opens the holiday
  * page's existing lead form (StoreLeadProvider, no new form), and Call Now, a
  * tel: link to this store's own phone, left out when the record has none.
+ * kawai-store-clearance-banner fix 4 (Dec 2, 2026): Request Inventory is
+ * removed at the client's request; Call Now (solid red) is the one button,
+ * and the button row is left out entirely when the store has no phone.
  *
  * Content is the approved holiday offer only: 0% financing on every product
  * (verbatim client copy since kawai-store-clearance-banner, Dec 2, 2026),
@@ -95,16 +97,21 @@ export function HolidaySaleBanner({ storeslug, storefront, testMode = false, now
           Contact the store and we&apos;ll help you find yours.
         </p>
 
-        <div className="mt-9 flex w-full flex-col items-center">
-          <StoreLeadProvider storeSlug={storeslug} testMode={testMode}>
-            <SaleCtaPair
-              cta={{ requestLabel: REQUEST_LABEL, leadIn: '' }}
-              callLabel={CALL_LABEL}
-              store={store}
-              placement="store-home-banner"
-            />
-          </StoreLeadProvider>
-        </div>
+        {telHref(store) && (
+          <div className="mt-9 flex w-full flex-col items-center">
+            <StoreLeadProvider storeSlug={storeslug} testMode={testMode}>
+              <SaleCtaPair
+                // kawai-store-clearance-banner fix 4 (Mori, Kawai, via Chance,
+                // Dec 2, 2026): "please remove "request inventory"". Call Now
+                // alone; the lead provider stays, but nothing opens it.
+                cta={{ leadIn: '' }}
+                callLabel={CALL_LABEL}
+                store={store}
+                placement="store-home-banner"
+              />
+            </StoreLeadProvider>
+          </div>
+        )}
 
         <p className="mt-7 text-sm text-kawai-black/70" style={{ fontFamily: SANS }}>
           <Link

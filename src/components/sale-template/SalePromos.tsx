@@ -3,7 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowDownIcon, CheckIcon } from '@heroicons/react/24/outline'
 import { PromoReveal } from '@/components/fall-promo'
-import { SaleCtaPair } from './SaleCtas'
+import { hasSaleActions, SaleCtaPair } from './SaleCtas'
 import { SaleMoment } from './SaleMoment'
 import { PromoFullBleed } from './SalePromoFullBleed'
 import { StoreContact } from './StoreContact'
@@ -159,10 +159,14 @@ function OfferIndex({
           })}
         </ul>
       )}
-      <div data-reveal="rise" className="mt-12 flex flex-col items-center gap-5 text-center sm:mt-14">
-        <p className="max-w-xl text-[1.05rem] font-medium leading-relaxed text-kawai-black">{actions.cta.leadIn}</p>
-        <SaleCtaPair {...actions} placement="offers" />
-      </div>
+      {/* fix 4 (kawai-store-clearance-banner): with no button to press (no
+          Request Inventory and no store phone) the lead-in goes too. */}
+      {hasSaleActions(actions) && (
+        <div data-reveal="rise" className="mt-12 flex flex-col items-center gap-5 text-center sm:mt-14">
+          <p className="max-w-xl text-[1.05rem] font-medium leading-relaxed text-kawai-black">{actions.cta.leadIn}</p>
+          <SaleCtaPair {...actions} placement="offers" />
+        </div>
+      )}
     </PromoReveal>
   )
 }
@@ -429,7 +433,7 @@ function PromoSpread({
                 </Link>
               )}
 
-              {promo.cta && (
+              {promo.cta && hasSaleActions(actions) && (
                 <div data-reveal="rise" className="mt-8">
                   <SaleCtaPair {...actions} placement={promo.id} align="start" {...(dark ? { tone: 'dark' as const } : {})} />
                 </div>

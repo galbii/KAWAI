@@ -86,27 +86,31 @@ export function SaleLocationBar({
               )}
             </div>
 
-            <div
-              data-reveal="rise"
-              data-sale-cta="location"
-              className="mt-8 flex w-full max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center sm:gap-4"
-            >
-              <SaleRequestButton label={cta.requestLabel} placement="location" />
-              {store.directions && (
-                <a
-                  href={store.directions.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-kawai-black px-6 py-2.5 text-sm font-semibold text-kawai-black transition hover:-translate-y-0.5 hover:border-kawai-red hover:bg-kawai-red hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kawai-red"
-                >
-                  {store.directions.label}
-                  <ArrowUpRightIcon
-                    aria-hidden
-                    className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                  />
-                </a>
-              )}
-            </div>
+            {/* fix 4 (kawai-store-clearance-banner): Request Inventory only
+                when the content sets it; the row drops out when it is empty. */}
+            {(cta.requestLabel || store.directions) && (
+              <div
+                data-reveal="rise"
+                data-sale-cta="location"
+                className="mt-8 flex w-full max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center sm:gap-4"
+              >
+                {cta.requestLabel && <SaleRequestButton label={cta.requestLabel} placement="location" />}
+                {store.directions && (
+                  <a
+                    href={store.directions.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-kawai-black px-6 py-2.5 text-sm font-semibold text-kawai-black transition hover:-translate-y-0.5 hover:border-kawai-red hover:bg-kawai-red hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kawai-red"
+                  >
+                    {store.directions.label}
+                    <ArrowUpRightIcon
+                      aria-hidden
+                      className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    />
+                  </a>
+                )}
+              </div>
+            )}
           </div>
 
           {hours.length > 0 && (
