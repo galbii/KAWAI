@@ -62,6 +62,7 @@ describe('holiday sale banner: content and CTA', () => {
       expect(html).toContain('Call Now')
       expect(html.match(/href="tel:/g)?.length).toBe(1)
       expect(html).toContain(`href="/store/${slug}/holiday-sale-event"`)
+      expect(html).toContain('See the Sale')
       expect(html).not.toContain('holiday-sale-eventv1')
       expect(holidaySaleHref(slug)).toBe(`/store/${slug}/holiday-sale-event`)
     })
@@ -79,18 +80,18 @@ describe('holiday sale banner: content and CTA', () => {
     expect(call).toContain('bg-kawai-red')
     // The source uses the hero's own pair and the holiday page's lead form, no new form.
     const src = readFileSync('src/components/holiday-sale/HolidaySaleBanner.tsx', 'utf8')
-    expect(src).toContain('<SaleCtaPair')
+    expect(src).toContain('<SaleCallButton')
     expect(src).toContain('<StoreLeadProvider storeSlug={storeslug}')
     expect(src).not.toMatch(/<form|<input/)
     expect(src).not.toContain('RuledGround')
   })
 
-  it('leaves the button row out when the store has no phone (no Request Inventory since fix 4)', () => {
+  it('drops Call Now when the store has no phone, but See the Sale still shows (no Request Inventory since fix 4)', () => {
     const html = render({ storeslug: 'denver', storefront: { showroomInfo: { name: 'Denver' } }, now: before })
     expect(html).not.toContain('tel:')
     expect(html).not.toContain('data-cta="call-now"')
     expect(html).not.toContain('data-cta="request-inventory"')
-    expect(html).not.toContain('data-sale-cta')
+    expect(html).toContain('data-cta="see-the-sale"')
     expect(html).toContain('href="/store/denver/holiday-sale-event"')
   })
 
@@ -143,5 +144,48 @@ describe('holiday sale banner: placement', () => {
       .filter((f) => /\.(tsx?|jsx?)$/.test(f) && !f.includes('components/holiday-sale/'))
       .filter((f) => readFileSync(f, 'utf8').includes('HolidaySaleBanner'))
     expect(users).toEqual([join(STORE_DIR, 'page.tsx')])
+  })
+})
+
+describe('holiday sale banner: See the Sale is a real button (kawai-store-factory-fresh)', () => {
+  const seeSale = (html: string) => {
+    const at = html.indexOf('data-cta="see-the-sale"')
+    expect(at).toBeGreaterThan(-1)
+    return html.slice(html.lastIndexOf('<a', at), html.indexOf('</a>', at) + 4)
+  }
+
+  for (const slug of STORES) {
+    it(`${slug}: a button-styled link to /store/${slug}/holiday-sale-event in the row beside Call Now`, () => {
+      const html = render({ storeslug: slug, storefront: HOLIDAY_STOREFRONT_FIXTURES[slug] as never, now: before })
+      const a = seeSale(html)
+      expect(a).toContain(`href="/store/${slug}/holiday-sale-event"`)
+      expect(a).toContain('See the Sale')
+      // Same height as Call Now (min-h-12, 48px), a solid dark button, not a text link.
+      expect(a).toContain('min-h-12')
+      expect(a).toContain('rounded-full')
+      expect(a).toContain('bg-kawai-black')
+      expect(a).toContain('text-white')
+      expect(a).not.toContain('underline')
+      // Both buttons share one row: stacked full width on phones, side by side from sm.
+      const row = html.slice(html.indexOf('data-sale-cta="store-home-banner"'), html.indexOf('data-cta="see-the-sale"'))
+      expect(row).toContain('flex-col')
+      expect(row).toContain('sm:flex-row')
+      expect(row).toContain('data-cta="call-now"')
+      const call = html.slice(html.indexOf('data-cta="call-now"'), html.indexOf('</a>', html.indexOf('data-cta="call-now"')))
+      expect(call).toContain('min-h-12')
+      // The deadline stays as a small line under the buttons.
+      expect(html.indexOf(`Sale event ends`)).toBeGreaterThan(html.indexOf('data-cta="see-the-sale"'))
+    })
+  }
+
+  it('renders as a button even when the store has no phone', () => {
+    const a = seeSale(render({ storeslug: 'houston', storefront: {}, now: before }))
+    expect(a).toContain('href="/store/houston/holiday-sale-event"')
+    expect(a).toContain('min-h-12')
+    expect(a).toContain('bg-kawai-black')
+  })
+
+  it('is gone after the deadline with the rest of the banner', () => {
+    expect(render({ storeslug: 'dallas', now: new Date('2027-01-01T00:00:00') })).toBe('')
   })
 })
