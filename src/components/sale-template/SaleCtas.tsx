@@ -130,24 +130,6 @@ export function SaleLinkButton({
 }
 
 /**
- * Whether a pair has anything to show: Request Inventory (when the content
- * sets a label), Call Now (when the store has a phone) or the secondary link.
- * Callers use it to drop the pair's wrapper and lead-in rather than leave an
- * empty band (kawai-store-clearance-banner fix 4).
- */
-export function hasSaleActions({
-  cta,
-  store,
-  secondary,
-}: {
-  cta: SaleCta
-  store?: SaleStore | undefined
-  secondary?: SaleLink | undefined
-}): boolean {
-  return Boolean(cta.requestLabel) || Boolean(store && telHref(store)) || Boolean(secondary)
-}
-
-/**
  * Request Inventory + Call Now, side by side from `sm`, stacked full width
  * (to a readable cap) on phones so both are thumb-sized. When the content
  * sets `cta.note`, that line sits directly under the buttons.

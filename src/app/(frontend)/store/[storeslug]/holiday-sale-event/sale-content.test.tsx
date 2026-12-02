@@ -279,6 +279,11 @@ describe('store holiday-sale-event v2: the actions everywhere (Call Now only sin
     expect(read('SaleHero.tsx')).toMatch(/<SaleCtaPair[^>]*placement="hero"/)
     expect(read('SaleLocationBar.tsx')).toMatch(/cta\.requestLabel && <SaleRequestButton[^>]*placement="location"/)
     expect(read('SalePromos.tsx')).toMatch(/<SaleCtaPair[^>]*placement="offers"/)
+    // fix 5: the helper must live outside the 'use client' SaleCtas module, or
+    // the server component SalePromos throws at runtime (every sale route 500s).
+    expect(read('SalePromos.tsx')).toMatch(/import \{ hasSaleActions \} from '\.\/store'/)
+    expect(read('SaleCtas.tsx')).not.toMatch(/export function hasSaleActions/)
+    expect(read('store.ts')).not.toMatch(/^['"]use client['"]/)
     expect(read('SalePromos.tsx')).toMatch(/promo\.cta && hasSaleActions\(actions\) &&[\s\S]*<SaleCtaPair[^>]*placement=\{promo\.id\}/)
     expect(read('SaleClose.tsx')).toMatch(/<SaleCtaPair[^>]*placement="close"/)
     expect(read('SaleTemplate.tsx')).toMatch(/<SaleStickyCtas/)
