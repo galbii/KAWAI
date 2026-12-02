@@ -91,6 +91,13 @@ export interface SaleHeroContent {
    * copy paragraph. Optional: a sale without one renders no band.
    */
   badge?: SaleBadge
+  /**
+   * Optional announcement lines set in a bold band at the very top of the
+   * hero, above the badge band (kawai-store-clearance-banner, Dec 2, 2026).
+   * Rendered as plain text (never a heading), in order. Omitted or empty, the
+   * hero renders exactly as before.
+   */
+  announcement?: readonly string[] | undefined
   lockup: SaleLockup
   /**
    * The hero's one support line under the headline (v4: the dated sale-event

@@ -5,6 +5,8 @@ import { storeContactLines } from '@/components/sale-template/store'
 import { describe, expect, it } from 'bun:test'
 import { fillLocation, telHref, toSaleStore, LOCATION_TOKEN } from '@/components/sale-template/store'
 import { lockupText } from '@/components/sale-template/Lockup'
+import { SaleHero } from '@/components/sale-template/SaleHero'
+import { LeadCampaignProvider } from '@/components/campaign-lead'
 import {
   coda,
   financing,
@@ -24,6 +26,9 @@ import {
   META_DESCRIPTION,
   HEADLINES,
   HERO_BADGE,
+  CLEARANCE_LINE,
+  FINANCING_LINE,
+  STORE_ANNOUNCEMENT,
   REQUEST_LABEL,
   SALE_EVENT,
   STORE_CTA_LEAD_IN,
@@ -140,8 +145,8 @@ describe('store holiday-sale-event v1 rep edits: the factory-boxed section', () 
 describe('store holiday-sale-event: the credit advertisement stays with its disclosure', () => {
   const fin = sale.promos.find((p) => p.id === 'financing')
 
-  it('heads the financing spread "0% financing on every model", with no Synchrony or term fine print (v2 edits)', () => {
-    expect(fin?.heading).toEqual({ kind: 'text', text: '0% financing on every model' })
+  it('heads the financing spread "0% financing on every products" (verbatim, Dec 2, 2026), with no Synchrony or term fine print (v2 edits)', () => {
+    expect(fin?.heading).toEqual({ kind: 'text', text: '0% financing on every products' })
     expect(fin?.heading).toEqual({ kind: 'text', text: holidayFinancing.heading })
     expect(fin?.storeContact).toEqual({ lead: 'Contact the store' })
     expect(fin?.note).toBeUndefined()
@@ -149,7 +154,11 @@ describe('store holiday-sale-event: the credit advertisement stays with its disc
     expect(JSON.stringify(fin)).not.toMatch(/synchrony|24[- ]month|24 months|36[- ]month|36 months/i)
   })
 
-  it('puts no rate figure in the hero, the intro, the highlights or the moments (metadata reuses hero + intro)', () => {
+  // kawai-store-clearance-banner (Dec 2, 2026): the hero's announcement band
+  // carries the client's "0% financing on every products" by request, so it is
+  // the one deliberate exception and is not in the list below. It stays out of
+  // the title and meta description (see the announcement tests).
+  it('puts no rate figure in the hero (outside the announcement band), the intro, the highlights or the moments (metadata reuses hero + intro)', () => {
     const text = [
       lockupText(sale.hero.lockup),
       `${sale.hero.badge?.lead ?? ''} ${sale.hero.badge?.script ?? ''}`,
@@ -387,7 +396,9 @@ describe('store holiday-sale-event v4: fewer words, color division, Instrumental
   const code = (f: string) => read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
 
   it('the hero is badge, headline, one support line and the CTA pair, nothing else', () => {
-    expect(Object.keys(sale.hero).sort()).toEqual(['badge', 'image', 'inset', 'lockup', 'support'])
+    // kawai-store-clearance-banner (Dec 2, 2026) adds the client's announcement
+    // band above the badge; it is outside the v4 word count below.
+    expect(Object.keys(sale.hero).sort()).toEqual(['announcement', 'badge', 'image', 'inset', 'lockup', 'support'])
     expect(sale.hero.badge).toEqual(HERO_BADGE)
     expect(`${HERO_BADGE.lead} ${HERO_BADGE.script}`).toBe('Limited Time Offer')
     const words = [`${HERO_BADGE.lead} ${HERO_BADGE.script}`, lockupText(sale.hero.lockup), sale.hero.support]
@@ -605,5 +616,48 @@ describe('kawai-store-contact-banner v1: "Contact the store" with each store\'s 
   it('the financing spread renders the block from the page store', () => {
     const promos = readFileSync(new URL('../../../../../components/sale-template/SalePromos.tsx', import.meta.url), 'utf8')
     expect(promos).toContain('<StoreContact lead={promo.storeContact.lead} store={actions.store} />')
+  })
+})
+
+describe('store holiday-sale-event: the clearance announcement band (kawai-store-clearance-banner, Dec 2, 2026)', () => {
+  const renderHero = (hero: typeof sale.hero) =>
+    renderToStaticMarkup(
+      <LeadCampaignProvider config={storeLeadCampaign('dallas')}>
+        <SaleHero hero={hero} cta={sale.cta} callLabel={sale.callLabel} ctaId="t" />
+      </LeadCampaignProvider>,
+    )
+
+  it('carries the client\'s two lines verbatim, typos included', () => {
+    expect(CLEARANCE_LINE).toBe('Factory demand immediate clearance')
+    expect(FINANCING_LINE).toBe('0% financing on every products')
+    expect(STORE_ANNOUNCEMENT).toEqual(['Factory demand immediate clearance', '0% financing on every products'])
+    expect(sale.hero.announcement).toEqual(STORE_ANNOUNCEMENT)
+  })
+
+  it('matches the financing spread heading word for word', () => {
+    const fin = sale.promos.find((p) => p.id === 'financing')
+    expect(fin?.heading).toEqual({ kind: 'text', text: FINANCING_LINE })
+  })
+
+  it('renders at the top of the hero as plain text, before the badge, with the lockup the only h1', () => {
+    const html = renderHero(sale.hero)
+    const band = html.indexOf('data-hero-announcement')
+    expect(band).toBeGreaterThan(-1)
+    expect(band).toBeLessThan(html.indexOf(HERO_BADGE.lead))
+    expect(html).toContain('>Factory demand immediate clearance<')
+    expect(html).toContain('>0% financing on every products<')
+    expect(html.match(/<h1[\s>]/g)?.length).toBe(1)
+    expect(html.match(/<h2[\s>]/g)).toBeNull()
+  })
+
+  it('renders no band when a hero has no announcement (other sale pages)', () => {
+    const { announcement: _a, ...rest } = sale.hero
+    const html = renderHero(rest)
+    expect(html).not.toContain('data-hero-announcement')
+  })
+
+  it('keeps the announcement out of the title and meta description', () => {
+    expect(META_DESCRIPTION).not.toContain('%')
+    expect(lockupText(sale.hero.lockup)).not.toContain('%')
   })
 })
