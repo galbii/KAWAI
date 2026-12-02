@@ -1,4 +1,4 @@
-import type { SaleHoursEntry, SaleStore } from './types'
+import type { SaleCta, SaleHoursEntry, SaleLink, SaleStore } from './types'
 
 /** The store's tel: link (digits only), or null when it has no phone. */
 export const telHref = (store: Pick<SaleStore, 'phone'>) =>
@@ -115,4 +115,26 @@ export function mapEmbedSrc(
 ): string | null {
   if (!store.address || !apiKey) return null
   return `https://www.google.com/maps/embed/v1/place?key=${apiKey}&q=${encodeURIComponent(store.address)}&zoom=15`
+}
+
+/**
+ * Whether a pair has anything to show: Request Inventory (when the content
+ * sets a label), Call Now (when the store has a phone) or the secondary link.
+ * Callers use it to drop the pair's wrapper and lead-in rather than leave an
+ * empty band (kawai-store-clearance-banner fix 4).
+ *
+ * Kept here, not in SaleCtas.tsx: that file is 'use client', and a server
+ * component (SalePromos) calls this. A client-module function called on the
+ * server throws at runtime (500), which unit tests and the build don't catch.
+ */
+export function hasSaleActions({
+  cta,
+  store,
+  secondary,
+}: {
+  cta: SaleCta
+  store?: SaleStore | undefined
+  secondary?: SaleLink | undefined
+}): boolean {
+  return Boolean(cta.requestLabel) || Boolean(store && telHref(store)) || Boolean(secondary)
 }
