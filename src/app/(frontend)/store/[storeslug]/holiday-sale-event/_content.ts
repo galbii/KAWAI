@@ -274,6 +274,12 @@ export const fallFinancingSale: SaleContent = {
   callLabel: 'Call Now',
   // kawai-store-contact-banner v2 (Chance, Nov 24, 2026): "contact the store",
   // not "a dealer". The national CTA_LEAD_IN (/fall-financing) is not edited.
-  cta: { requestLabel: REQUEST_LABEL, leadIn: STORE_CTA_LEAD_IN },
+  // kawai-store-clearance-banner fix 4 (Mori, Kawai, via Chance, Dec 2,
+  // 2026): "please remove "request inventory"". No requestLabel, so no Request
+  // Inventory button anywhere on this page; Call Now (the store's tel: link)
+  // is the one action. The lead form (StoreLeadProvider) stays mounted by
+  // page.tsx but nothing opens it. REQUEST_LABEL is still exported for the
+  // national page, the v1 backup and the lead plumbing.
+  cta: { leadIn: STORE_CTA_LEAD_IN },
   tagline: TAGLINE,
 }

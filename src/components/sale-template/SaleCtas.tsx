@@ -68,19 +68,28 @@ export function SaleCallButton({
   placement,
   size = 'md',
   className = '',
+  primary = false,
 }: {
   label: string
   tel: string
   placement: string
   size?: Size
   className?: string
+  /**
+   * Solid Kawai red, for when Call Now is the only action (no Request
+   * Inventory: kawai-store-clearance-banner fix 4). White on kawai-red ~4.8:1.
+   */
+  primary?: boolean
 }) {
+  const look = primary
+    ? 'border-2 border-kawai-red bg-kawai-red text-white shadow-[0_14px_30px_-16px_var(--color-kawai-red)] hover:border-kawai-red-700 hover:bg-kawai-red-700 focus-visible:outline-kawai-red'
+    : 'border-2 border-kawai-black bg-white text-kawai-black hover:bg-kawai-black hover:text-white focus-visible:outline-kawai-black'
   return (
     <a
       href={tel}
       data-cta="call-now"
       data-cta-placement={placement}
-      className={`group ${BASE} ${SIZE[size]} border-2 border-kawai-black bg-white text-kawai-black hover:bg-kawai-black hover:text-white focus-visible:outline-kawai-black ${className}`}
+      className={`group ${BASE} ${SIZE[size]} ${look} ${className}`}
       style={{ fontFamily: SANS }}
     >
       <PhoneIcon aria-hidden className="h-4 w-4 transition-transform group-hover:-rotate-12" />
@@ -121,6 +130,24 @@ export function SaleLinkButton({
 }
 
 /**
+ * Whether a pair has anything to show: Request Inventory (when the content
+ * sets a label), Call Now (when the store has a phone) or the secondary link.
+ * Callers use it to drop the pair's wrapper and lead-in rather than leave an
+ * empty band (kawai-store-clearance-banner fix 4).
+ */
+export function hasSaleActions({
+  cta,
+  store,
+  secondary,
+}: {
+  cta: SaleCta
+  store?: SaleStore | undefined
+  secondary?: SaleLink | undefined
+}): boolean {
+  return Boolean(cta.requestLabel) || Boolean(store && telHref(store)) || Boolean(secondary)
+}
+
+/**
  * Request Inventory + Call Now, side by side from `sm`, stacked full width
  * (to a readable cap) on phones so both are thumb-sized. When the content
  * sets `cta.note`, that line sits directly under the buttons.
@@ -153,6 +180,9 @@ export function SaleCtaPair({
   className?: string
 }) {
   const tel = store ? telHref(store) : null
+  const request = cta.requestLabel
+  // Nothing to press (no Request Inventory, no phone, no link): render nothing.
+  if (!request && !tel && !secondary) return null
   const note = cta.note
   const justify = align === 'center' ? 'items-stretch sm:items-center sm:justify-center' : 'items-stretch sm:items-center sm:justify-start'
   const pair = (
@@ -160,8 +190,8 @@ export function SaleCtaPair({
       data-sale-cta={placement}
       className={`flex w-full max-w-sm flex-col gap-3 sm:w-auto sm:max-w-none sm:flex-row sm:flex-wrap sm:gap-4 ${justify} ${note ? '' : className}`}
     >
-      <SaleRequestButton label={cta.requestLabel} placement={placement} size={size} />
-      {tel && <SaleCallButton label={callLabel} tel={tel} placement={placement} size={size} />}
+      {request && <SaleRequestButton label={request} placement={placement} size={size} />}
+      {tel && <SaleCallButton label={callLabel} tel={tel} placement={placement} size={size} primary={!request} />}
       {secondary && <SaleLinkButton label={secondary.label} href={secondary.href} placement={placement} size={size} />}
     </div>
   )
@@ -248,6 +278,7 @@ export function SaleStickyCtas({
 }) {
   const [shown, setShown] = useState(false)
   const tel = store ? telHref(store) : null
+  const request = cta.requestLabel
   const avoidKey = avoidIds ? avoidIds.join(' ') : null
 
   useEffect(() => {
@@ -302,6 +333,9 @@ export function SaleStickyCtas({
     }
   }, [startId, endId, avoidKey])
 
+  // No Request Inventory and no phone: no bar at all.
+  if (!request && !tel) return null
+
   return (
     <div
       data-sale-sticky
@@ -313,13 +347,23 @@ export function SaleStickyCtas({
       style={{ bottom: `calc(${SITE_SEARCH_PILL} + env(safe-area-inset-bottom))` }}
     >
       <div className="pointer-events-auto mx-auto flex max-w-3xl gap-2.5 rounded-full bg-white/90 p-1.5 shadow-[0_18px_40px_-16px_color-mix(in_srgb,var(--color-kawai-black)_55%,transparent)] ring-1 ring-kawai-black/10 backdrop-blur">
-        <SaleRequestButton
-          label={cta.requestLabel}
-          placement="sticky"
-          arrow={false}
-          className="flex-[1.35] px-3 text-[0.9rem] shadow-none"
-        />
-        {tel && <SaleCallButton label={callLabel} tel={tel} placement="sticky" className="flex-1 px-3 text-[0.9rem]" />}
+        {request && (
+          <SaleRequestButton
+            label={request}
+            placement="sticky"
+            arrow={false}
+            className="flex-[1.35] px-3 text-[0.9rem] shadow-none"
+          />
+        )}
+        {tel && (
+          <SaleCallButton
+            label={callLabel}
+            tel={tel}
+            placement="sticky"
+            primary={!request}
+            className={`flex-1 px-3 text-[0.9rem]${request ? '' : ' shadow-none'}`}
+          />
+        )}
       </div>
     </div>
   )

@@ -103,7 +103,8 @@ describe('store holiday-sale-event v1 rep edits: the named sections are removed'
     expect(sale.hero.support).toBe('Exclusive offers until December 31, 2026')
     expect(lockupText(sale.close.lockup)).toBe('Instrumental to the Holidays')
     expect(sale.close.body).toBe(CLOSE_BODY)
-    expect(sale.cta.requestLabel).toBe('Request Inventory')
+    // fix 4 (Dec 2, 2026): "please remove "request inventory"".
+    expect(sale.cta.requestLabel).toBeUndefined()
     expect(sale.callLabel).toBe('Call Now')
   })
 
@@ -250,14 +251,14 @@ describe('store holiday-sale-event: isolated from the national page', () => {
   })
 })
 
-describe('store holiday-sale-event v2: Request Inventory + Call Now everywhere', () => {
+describe('store holiday-sale-event v2: the actions everywhere (Call Now only since fix 4)', () => {
   // Chance via Marcy, voice 8:17 AM PT Nov 19, 2026: primary "Request
   // Inventory", secondary "Call Now", easy to reach across the page.
   const templateDir = new URL('../../../../../components/sale-template/', import.meta.url)
   const read = (f: string) => readFileSync(new URL(f, templateDir), 'utf8')
 
-  it('labels the two actions with the approved words', () => {
-    expect(sale.cta.requestLabel).toBe('Request Inventory')
+  it('labels the actions with the approved words; Request Inventory removed (fix 4)', () => {
+    expect(sale.cta.requestLabel).toBeUndefined()
     expect(REQUEST_LABEL).toBe('Request Inventory')
     expect(sale.callLabel).toBe('Call Now')
   })
@@ -276,9 +277,9 @@ describe('store holiday-sale-event v2: Request Inventory + Call Now everywhere',
 
   it('renders the actions in the hero, location band, offer index, spreads, close and the phone bar', () => {
     expect(read('SaleHero.tsx')).toMatch(/<SaleCtaPair[^>]*placement="hero"/)
-    expect(read('SaleLocationBar.tsx')).toMatch(/<SaleRequestButton[^>]*placement="location"/)
+    expect(read('SaleLocationBar.tsx')).toMatch(/cta\.requestLabel && <SaleRequestButton[^>]*placement="location"/)
     expect(read('SalePromos.tsx')).toMatch(/<SaleCtaPair[^>]*placement="offers"/)
-    expect(read('SalePromos.tsx')).toMatch(/promo\.cta &&[\s\S]*<SaleCtaPair[^>]*placement=\{promo\.id\}/)
+    expect(read('SalePromos.tsx')).toMatch(/promo\.cta && hasSaleActions\(actions\) &&[\s\S]*<SaleCtaPair[^>]*placement=\{promo\.id\}/)
     expect(read('SaleClose.tsx')).toMatch(/<SaleCtaPair[^>]*placement="close"/)
     expect(read('SaleTemplate.tsx')).toMatch(/<SaleStickyCtas/)
   })
@@ -706,5 +707,45 @@ describe('kawai-store-clearance-banner fix 2 (Chance, Dec 2, 2026)', () => {
     const src = readFileSync(new URL('../page.tsx', import.meta.url), 'utf8')
     expect(src).toMatch(/holidayDaysUntilDeadline\(\) > 0 && <SaleAnnouncement lines=\{STORE_ANNOUNCEMENT\} \/>/)
     expect(src).not.toMatch(/\b(headers|cookies)\(\)/)
+  })
+})
+
+describe('kawai-store-clearance-banner fix 4: no Request Inventory on the store holiday page (Mori, Kawai, via Chance, Dec 2, 2026)', () => {
+  const withPhone = toSaleStore({ showroomInfo: { name: 'Kawai Dallas', phone: '(972) 379-2200' } }, 'dallas')
+  const noPhone = toSaleStore({ showroomInfo: { name: 'Kawai Denver' } }, 'denver')
+  const renderPage = (store: ReturnType<typeof toSaleStore>) =>
+    renderToStaticMarkup(
+      <LeadCampaignProvider config={storeLeadCampaign(store.slug)}>
+        <SaleTemplate content={sale} store={store} />
+      </LeadCampaignProvider>,
+    )
+
+  it('renders no Request Inventory anywhere; Call Now is the solid primary in every placement', () => {
+    const html = renderPage(withPhone)
+    expect(html).not.toMatch(/Request Inventory/i)
+    expect(html).not.toContain('data-cta="request-inventory"')
+    for (const placement of ['hero', 'offers', 'financing', 'close', 'sticky']) {
+      expect(html).toMatch(new RegExp(`data-cta="call-now" data-cta-placement="${placement}"`))
+    }
+    const call = html.slice(html.indexOf('data-cta="call-now"'), html.indexOf('</a>', html.indexOf('data-cta="call-now"')))
+    expect(call).toContain('bg-kawai-red')
+    expect(call).toContain('Call Now')
+  })
+
+  it('leaves no empty action band when the store has no phone', () => {
+    const html = renderPage(noPhone)
+    expect(html).not.toMatch(/Request Inventory|data-cta="call-now"|data-sale-sticky/)
+    expect(html).not.toContain('data-sale-cta="offers"')
+    expect(html).not.toContain(STORE_CTA_LEAD_IN)
+    expect(html).not.toMatch(/data-sale-cta="hero"|data-sale-cta="close"|data-sale-cta="financing"/)
+    // The store contact block still names the store.
+    expect(html).toContain('Contact the store')
+  })
+
+  it('the national content keeps Request Inventory', async () => {
+    const national = await import('@/app/(frontend)/holiday-sale-event/_content')
+    const v1 = await import('@/app/(frontend)/store/[storeslug]/holiday-sale-eventv1/_content')
+    expect(JSON.stringify(national)).toContain('Request Inventory')
+    expect(v1.fallFinancingSale.cta.requestLabel).toBe('Request Inventory')
   })
 })
