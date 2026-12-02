@@ -11,10 +11,8 @@ import { FacilityRentalsSection } from '@/components/storefronts/facility-rental
 import { TuningRepairSection } from '@/components/storefronts/tuning-repair-section'
 import { SimpleCustomerSignup } from "@/components/forms/SimpleCustomerSignup";
 import { DeadlineDock, BackToSchoolPromo } from "@/components/back-to-school";
-import { HolidaySaleBanner, holidayDaysUntilDeadline } from "@/components/holiday-sale";
-import { SaleAnnouncement } from "@/components/sale-template/SaleAnnouncement";
+import { HolidaySaleBanner } from "@/components/holiday-sale";
 import { FactoryFreshBand } from "@/components/holiday-sale/FactoryFreshBand";
-import { STORE_ANNOUNCEMENT } from "./holiday-sale-event/_content";
 import { getStorefrontBySlugDirect, getHomePageDataDirect } from "@/lib/payload/queries";
 import { LocalBusinessSchema } from "@/components/seo/LocalBusinessSchema";
 import { AdminBarDoc } from '@/components/layout/AdminBarDoc';
@@ -298,11 +296,10 @@ async function StorefrontContent({ storeslug }: { storeslug: string }) {
             showroom name as the single top-level heading for assistive tech. */}
         <h1 className="sr-only">{rawStorefrontData?.locationName ?? 'Kawai Showroom'}</h1>
 
-        {/* kawai-store-clearance-banner fix 2 (Chance, Dec 2, 2026): the
-            client's two lines, verbatim, in the same slim strip as the holiday
-            page hero. Same storefronts and same deadline as HolidaySaleBanner
-            below; renders nothing after Dec 31, 2026 23:59:59. */}
-        {holidayDaysUntilDeadline() > 0 && <SaleAnnouncement lines={STORE_ANNOUNCEMENT} />}
+        {/* kawai-store-factory-fresh fix 1 (Chance, Dec 2, 2026): the black
+            "Factory demand immediate clearance / 0% financing on every product"
+            strip is removed from the store homepage only; it stays on the
+            store holiday sale pages (SaleHero). */}
 
         {/* kawai-store-factory-fresh (Kawai, Dec 2, 2026): "Factory Direct,
             Factory Fresh" as one of the first things customers see. Permanent

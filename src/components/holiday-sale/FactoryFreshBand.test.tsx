@@ -39,18 +39,17 @@ describe('Factory Direct, Factory Fresh band (kawai-store-factory-fresh)', () =>
     expect(src).not.toMatch(/holidayDaysUntilDeadline|HOLIDAY_BANNER_END/)
   })
 
-  it('sits on the store homepage right under the clearance strip, above the news carousel, outside the holiday gate', () => {
+  it('is the first thing under the header on the store homepage: above the news carousel, no clearance strip, outside the holiday gate', () => {
     const home = readFileSync(join('src/app/(frontend)/store/[storeslug]', 'page.tsx'), 'utf8')
-    const strip = home.indexOf('<SaleAnnouncement')
+    const h1 = home.indexOf('<h1 className="sr-only">')
     const band = home.indexOf('<FactoryFreshBand storeslug={storeslug} />')
     const carousel = home.indexOf('<NewsCarousel ')
-    expect(strip).toBeGreaterThan(-1)
-    expect(band).toBeGreaterThan(strip)
+    expect(home).not.toContain('<SaleAnnouncement')
+    expect(band).toBeGreaterThan(h1)
     expect(carousel).toBeGreaterThan(band)
-    const between = home.slice(home.indexOf('/>', strip) + 2, band).replace(/\{\/\*[\s\S]*?\*\/\}/g, '').trim()
-    // Only the close of the strip's `{holidayDaysUntilDeadline() > 0 && ...}`:
-    // the band sits outside that gate.
-    expect(between).toBe('}')
+    // Nothing renders between the sr-only h1 and the band (comments only).
+    const between = home.slice(home.indexOf('</h1>', h1) + 5, band).replace(/\{\/\*[\s\S]*?\*\/\}/g, '').trim()
+    expect(between).toBe('')
     // Still exactly one h1 on the page (the sr-only showroom name).
     expect(home.match(/<h1[\s>]/g)?.length).toBe(1)
   })
