@@ -13,6 +13,7 @@ import { SimpleCustomerSignup } from "@/components/forms/SimpleCustomerSignup";
 import { DeadlineDock, BackToSchoolPromo } from "@/components/back-to-school";
 import { HolidaySaleBanner, holidayDaysUntilDeadline } from "@/components/holiday-sale";
 import { SaleAnnouncement } from "@/components/sale-template/SaleAnnouncement";
+import { FactoryFreshBand } from "@/components/holiday-sale/FactoryFreshBand";
 import { STORE_ANNOUNCEMENT } from "./holiday-sale-event/_content";
 import { getStorefrontBySlugDirect, getHomePageDataDirect } from "@/lib/payload/queries";
 import { LocalBusinessSchema } from "@/components/seo/LocalBusinessSchema";
@@ -302,6 +303,12 @@ async function StorefrontContent({ storeslug }: { storeslug: string }) {
             page hero. Same storefronts and same deadline as HolidaySaleBanner
             below; renders nothing after Dec 31, 2026 23:59:59. */}
         {holidayDaysUntilDeadline() > 0 && <SaleAnnouncement lines={STORE_ANNOUNCEMENT} />}
+
+        {/* kawai-store-factory-fresh (Kawai, Dec 2, 2026): "Factory Direct,
+            Factory Fresh" as one of the first things customers see. Permanent
+            (not holiday-gated), on the four KPG stores only; renders nothing
+            for other storefronts. A <p>, so the page keeps its one h1. */}
+        <FactoryFreshBand storeslug={storeslug} />
 
         {/* News Carousel Section */}
         <NewsCarousel {...(storefrontData?.newsCarouselSection && { data: storefrontData.newsCarouselSection })} />

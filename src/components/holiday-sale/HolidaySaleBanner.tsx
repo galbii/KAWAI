@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { SaleCtaPair } from '@/components/sale-template/SaleCtas'
+import { ArrowRightIcon } from '@heroicons/react/24/solid'
+import { SaleCallButton } from '@/components/sale-template/SaleCtas'
 import { telHref, toSaleStore, type StorefrontLike } from '@/components/sale-template/store'
 import { DISPLAY, SANS } from '@/components/sale-template/tokens'
 import { PROGRAM_END } from '@/app/(frontend)/fall-financing/_components/campaign'
@@ -24,6 +25,7 @@ export const holidaySaleHref = (storeslug: string) => `/store/${storeslug}/${STO
 
 /** The existing labels from the holiday page (its _content.ts), not new copy. */
 const CALL_LABEL = 'Call Now'
+const SEE_SALE_LABEL = 'See the Sale'
 
 /**
  * The holiday sale banner on the storefront home page, directly under the news
@@ -39,6 +41,9 @@ const CALL_LABEL = 'Call Now'
  * kawai-store-clearance-banner fix 4 (Dec 2, 2026): Request Inventory is
  * removed at the client's request; Call Now (solid red) is the one button,
  * and the button row is left out entirely when the store has no phone.
+ * kawai-store-factory-fresh (Dec 2, 2026): See the Sale moves from a small text
+ * link into the button row as a solid kawai-black button beside Call Now, so
+ * the row now always renders (See the Sale alone when there is no phone).
  *
  * Content is the approved holiday offer only: 0% financing on every product
  * (verbatim client copy since kawai-store-clearance-banner, Dec 2, 2026),
@@ -55,6 +60,7 @@ export function HolidaySaleBanner({ storeslug, storefront, testMode = false, now
 
   const store = toSaleStore(storefront ?? {}, storeslug)
   // "Kawai" is written out beside it, as in the earlier banner.
+  const tel = telHref(store)
   const cleanedName = store.name.replace(/piano gallery/gi, '').replace(/kawai/gi, '').trim()
 
   return (
@@ -97,32 +103,41 @@ export function HolidaySaleBanner({ storeslug, storefront, testMode = false, now
           Contact the store and we&apos;ll help you find yours.
         </p>
 
-        {telHref(store) && (
-          <div className="mt-9 flex w-full flex-col items-center">
-            <StoreLeadProvider storeSlug={storeslug} testMode={testMode}>
-              <SaleCtaPair
-                // kawai-store-clearance-banner fix 4 (Mori, Kawai, via Chance,
-                // Dec 2, 2026): "please remove "request inventory"". Call Now
-                // alone; the lead provider stays, but nothing opens it.
-                cta={{ leadIn: '' }}
-                callLabel={CALL_LABEL}
-                store={store}
-                placement="store-home-banner"
-              />
-            </StoreLeadProvider>
-          </div>
-        )}
-
-        <p className="mt-7 text-sm text-kawai-black/70" style={{ fontFamily: SANS }}>
-          <Link
-            href={holidaySaleHref(storeslug)}
-            className="font-semibold text-kawai-red underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kawai-red"
-          >
-            See the sale
-          </Link>
-          <span aria-hidden className="mx-2">·</span>
-          Sale event ends {PROGRAM_END}
-        </p>
+        {/* kawai-store-factory-fresh (Kawai, Dec 2, 2026): "The "See the Sale"
+            button is too small and easy to overlook" on phones. It is now a
+            real button in the row beside Call Now: same height (min 48px),
+            stacked full width on phones, side by side from sm. Call Now stays
+            the solid red primary; See the Sale is solid kawai-black with white
+            text (~17:1). The row always renders, since See the Sale shows even
+            when the store has no phone. */}
+        <div className="mt-9 flex w-full flex-col items-center">
+          <StoreLeadProvider storeSlug={storeslug} testMode={testMode}>
+            <div
+              data-sale-cta="store-home-banner"
+              className="flex w-full max-w-sm flex-col items-stretch gap-3 sm:w-auto sm:max-w-none sm:flex-row sm:items-center sm:justify-center sm:gap-4"
+            >
+              {/* kawai-store-clearance-banner fix 4 (Mori, Kawai, via Chance,
+                  Dec 2, 2026): "please remove "request inventory"". Call Now
+                  only; the lead provider stays, but nothing opens it. */}
+              {tel && (
+                <SaleCallButton label={CALL_LABEL} tel={tel} placement="store-home-banner" primary />
+              )}
+              <Link
+                href={holidaySaleHref(storeslug)}
+                data-cta="see-the-sale"
+                data-cta-placement="store-home-banner"
+                className="group inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full border-2 border-kawai-black bg-kawai-black px-7 py-3 text-sm font-semibold text-white shadow-[0_14px_30px_-16px_var(--color-kawai-black)] transition duration-300 hover:-translate-y-0.5 hover:border-kawai-charcoal hover:bg-kawai-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-kawai-black"
+                style={{ fontFamily: SANS }}
+              >
+                {SEE_SALE_LABEL}
+                <ArrowRightIcon aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            </div>
+          </StoreLeadProvider>
+          <p className="mt-4 text-sm text-kawai-black/70" style={{ fontFamily: SANS }}>
+            Sale event ends {PROGRAM_END}
+          </p>
+        </div>
       </div>
     </section>
   )
