@@ -315,7 +315,7 @@ async function StorefrontContent({ storeslug }: { storeslug: string }) {
         />
 
         {/* Holiday sale banner — under the hero, styled like the
-            /holiday-sale-event hero; 0% financing on every products, Request
+            /holiday-sale-event hero; 0% financing on every product, Request
             Inventory (the holiday page's lead form) and Call Now (this store's
             phone); renders nothing after Dec 31, 2026 23:59:59 */}
         <HolidaySaleBanner

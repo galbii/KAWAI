@@ -9,15 +9,15 @@ import { holidayFinancing } from './financing'
  * 2026): the financing spread is "0% financing on every model", with no
  * Synchrony or 24-month fine print added or kept, and neither mentioned.
  * kawai-store-clearance-banner (client via Chance, Dec 2, 2026): the line is
- * now "0% financing on every products", verbatim, typo included.
+ * now "0% financing on every product" (client's "products" corrected by the user).
  */
-describe('holiday financing: "0% financing on every products", no fine print', () => {
+describe('holiday financing: "0% financing on every product", no fine print', () => {
   const fin = sale.promos.find((p) => p.id === 'financing')
   const spread = JSON.stringify(fin)
 
   it('heads the spread with the one approved line', () => {
-    expect(holidayFinancing.heading).toBe('0% financing on every products')
-    expect(fin?.heading).toEqual({ kind: 'text', text: '0% financing on every products' })
+    expect(holidayFinancing.heading).toBe('0% financing on every product')
+    expect(fin?.heading).toEqual({ kind: 'text', text: '0% financing on every product' })
   })
 
   it('carries no lender, term, rate, example or exclusion fine print', () => {
