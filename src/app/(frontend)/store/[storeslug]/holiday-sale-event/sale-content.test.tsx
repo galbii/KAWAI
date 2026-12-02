@@ -708,9 +708,9 @@ describe('kawai-store-clearance-banner fix 2 (Chance, Dec 2, 2026)', () => {
     expect(renderToStaticMarkup(<SaleAnnouncement lines={[]} />)).toBe('')
   })
 
-  it('puts the same strip on the storefront home page, gated by the holiday deadline', () => {
+  it('kawai-store-factory-fresh fix 1: the strip is NOT on the storefront home page (holiday pages only)', () => {
     const src = readFileSync(new URL('../page.tsx', import.meta.url), 'utf8')
-    expect(src).toMatch(/holidayDaysUntilDeadline\(\) > 0 && <SaleAnnouncement lines=\{STORE_ANNOUNCEMENT\} \/>/)
+    expect(src).not.toMatch(/<SaleAnnouncement|STORE_ANNOUNCEMENT/)
     expect(src).not.toMatch(/\b(headers|cookies)\(\)/)
   })
 })
