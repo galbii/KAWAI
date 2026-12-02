@@ -37,7 +37,8 @@ const CALL_LABEL = 'Call Now'
  * page's existing lead form (StoreLeadProvider, no new form), and Call Now, a
  * tel: link to this store's own phone, left out when the record has none.
  *
- * Content is the approved holiday offer only: 0% financing on every model
+ * Content is the approved holiday offer only: 0% financing on every products
+ * (verbatim client copy since kawai-store-clearance-banner, Dec 2, 2026)
  * (holidayFinancing.heading, the same line the sale page prints) and contacting
  * the store. No rates, lender terms, rebates, SH-9 or lessons.
  *

@@ -10,11 +10,19 @@
  * printed on this route. That is a deliberate departure from the holiday
  * legal and the v6 verbatim terms, on Chance's call.
  *
+ * Dec 2, 2026 (kawai-store-clearance-banner, client request via Chance): the
+ * line is now "0% financing on every products", verbatim, typo included. It
+ * also feeds the hero announcement band (_content.ts STORE_ANNOUNCEMENT) and
+ * the holiday banner on the /store/<slug> page.
+ *
  * Only this route reads this file. The national /fall-financing page keeps
  * campaign.ts / FALL_2026 (24 + 36) exactly as it is.
  */
 export const holidayFinancing = {
-  heading: '0% financing on every model',
+  // kawai-store-clearance-banner (client request via Chance, Dec 2, 2026):
+  // "0% financing on every products", verbatim as the client wrote it (the
+  // grammar is theirs, kept on the user's call). Was "0% financing on every model".
+  heading: '0% financing on every products',
   // The figure-free line above the button pair. kawai-store-contact-banner v1
   // (Chance, relayed by Marcy, 8:38 AM PT Nov 24, 2026): "Contact the store",
   // then that store's own name, address and phone, all read from the
