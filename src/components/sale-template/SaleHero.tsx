@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import { Lockup } from './Lockup'
+import { SaleAnnouncement } from './SaleAnnouncement'
 import { SaleCtaPair } from './SaleCtas'
 import { DISPLAY, SANS, SCRIPT } from './tokens'
 import type { SaleCta, SaleHeroContent, SaleStore } from './types'
@@ -43,31 +44,9 @@ export function SaleHero({
 }) {
   return (
     <header className="relative isolate overflow-hidden bg-white">
-      {hero.announcement && hero.announcement.length > 0 && (
-        // kawai-store-clearance-banner (Dec 2, 2026): the client's lines, as
-        // written, in a deeper red band above the badge band. White on
-        // kawai-red-700 is ~6.5:1. Plain text, not a heading: the lockup stays
-        // the page's one h1. Uppercase is CSS only, so the DOM keeps the copy verbatim.
-        <div
-          data-hero-announcement
-          className="border-b border-white/25 bg-kawai-red-700 px-5 py-4 text-white sm:px-10 sm:py-5"
-        >
-          <div
-            className={`${ENTER} mx-auto flex max-w-7xl flex-col items-center justify-center gap-1.5 text-center sm:flex-row sm:flex-wrap sm:gap-x-6 sm:gap-y-2`}
-          >
-            {hero.announcement.map((line, i) => (
-              <p
-                key={line}
-                className="flex items-center gap-6 text-balance text-[1.05rem] font-black uppercase leading-tight tracking-[0.06em] sm:text-[1.35rem] lg:text-[1.65rem]"
-                style={{ fontFamily: SANS }}
-              >
-                {i > 0 && <span aria-hidden className="hidden h-2 w-2 shrink-0 rotate-45 bg-white sm:block" />}
-                <span>{line}</span>
-              </p>
-            ))}
-          </div>
-        </div>
-      )}
+      {/* kawai-store-clearance-banner (Dec 2, 2026): the client's lines in a
+          slim strip at the top of the hero. Not a heading: the lockup stays the h1. */}
+      {hero.announcement && <SaleAnnouncement lines={hero.announcement} />}
       {hero.badge && (
         // White on Kawai red: 4.8:1, and the type is large and bold.
         <div className="bg-kawai-red px-5 py-3 text-white sm:px-10 sm:py-4">

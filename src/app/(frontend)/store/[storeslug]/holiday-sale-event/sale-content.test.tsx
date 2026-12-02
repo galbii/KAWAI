@@ -6,6 +6,8 @@ import { describe, expect, it } from 'bun:test'
 import { fillLocation, telHref, toSaleStore, LOCATION_TOKEN } from '@/components/sale-template/store'
 import { lockupText } from '@/components/sale-template/Lockup'
 import { SaleHero } from '@/components/sale-template/SaleHero'
+import { SaleTemplate } from '@/components/sale-template/SaleTemplate'
+import { SaleAnnouncement } from '@/components/sale-template/SaleAnnouncement'
 import { LeadCampaignProvider } from '@/components/campaign-lead'
 import {
   coda,
@@ -163,7 +165,7 @@ describe('store holiday-sale-event: the credit advertisement stays with its disc
       lockupText(sale.hero.lockup),
       `${sale.hero.badge?.lead ?? ''} ${sale.hero.badge?.script ?? ''}`,
       sale.hero.support,
-      sale.close.eyebrow,
+      sale.close.eyebrow ?? '',
       sale.close.heading,
       sale.intro,
       ...sale.highlights.map((h) => h.detail),
@@ -354,7 +356,8 @@ describe('store holiday-sale-event v5: the sale event ends December 31, 2026, wi
       ends: 'Sale event ends December 31, 2026.',
     })
     expect(sale.hero.support).toBe(`Exclusive offers until ${PROGRAM_END}`)
-    expect(sale.close.eyebrow).toBe('Limited Time Offer')
+    // kawai-store-clearance-banner fix 2: no "Limited Time Offer" eyebrow.
+    expect(sale.close.eyebrow).toBeUndefined()
     expect(sale.close.heading).toBe(`Sale event ends ${PROGRAM_END}.`)
   })
 
@@ -399,7 +402,7 @@ describe('store holiday-sale-event v4: fewer words, color division, Instrumental
     // kawai-store-clearance-banner (Dec 2, 2026) adds the client's announcement
     // band; it is outside the v4 word count below. Same task: the "Limited
     // Time Offer" badge is removed from the hero ("can we remove the limited
-    // time offer"); HERO_BADGE still names the close's eyebrow.
+    // time offer"); fix 2 drops it from the close as well.
     expect(Object.keys(sale.hero).sort()).toEqual(['announcement', 'image', 'inset', 'lockup', 'support'])
     expect(sale.hero.badge).toBeUndefined()
     expect(`${HERO_BADGE.lead} ${HERO_BADGE.script}`).toBe('Limited Time Offer')
@@ -662,5 +665,46 @@ describe('store holiday-sale-event: the clearance announcement band (kawai-store
   it('keeps the announcement out of the title and meta description', () => {
     expect(META_DESCRIPTION).not.toContain('%')
     expect(lockupText(sale.hero.lockup)).not.toContain('%')
+  })
+})
+
+describe('kawai-store-clearance-banner fix 2 (Chance, Dec 2, 2026)', () => {
+  const store = toSaleStore({ showroomInfo: { name: 'Kawai Dallas', phone: '(972) 379-2200' } }, 'dallas')
+  const page = renderToStaticMarkup(
+    <LeadCampaignProvider config={storeLeadCampaign('dallas')}>
+      <SaleTemplate content={sale} store={store} />
+    </LeadCampaignProvider>,
+  )
+
+  it('has no "Limited Time Offer" anywhere on the store holiday page', () => {
+    expect(JSON.stringify(sale)).not.toMatch(/Limited Time/i)
+    expect(page).not.toMatch(/Limited Time/i)
+    expect(page).toContain(`Sale event ends ${PROGRAM_END}.`)
+  })
+
+  it('works the clearance line into the body, over the factory-boxed checklist, as a plain line', () => {
+    expect(FACTORY_BOXED.eyebrow).toBe('Factory demand immediate clearance')
+    const section = page.slice(page.indexOf('id="factory-boxed"'))
+    expect(section.indexOf('Factory demand immediate clearance')).toBeLessThan(section.search(/<h2[\s>]/))
+    expect(section).toMatch(/<p[^>]*>Factory demand immediate clearance<\/p>/)
+  })
+
+  it('keeps one h1 on the page', () => {
+    expect(page.match(/<h1[\s>]/g)?.length).toBe(1)
+  })
+
+  it('the shared strip is slim: small semibold type, no forced uppercase, a dot separator', () => {
+    const html = renderToStaticMarkup(<SaleAnnouncement lines={STORE_ANNOUNCEMENT} />)
+    expect(html).toContain('data-hero-announcement')
+    expect(html).toContain('font-semibold')
+    expect(html).not.toMatch(/font-black|uppercase/)
+    expect(html).toContain('rounded-full')
+    expect(renderToStaticMarkup(<SaleAnnouncement lines={[]} />)).toBe('')
+  })
+
+  it('puts the same strip on the storefront home page, gated by the holiday deadline', () => {
+    const src = readFileSync(new URL('../page.tsx', import.meta.url), 'utf8')
+    expect(src).toMatch(/holidayDaysUntilDeadline\(\) > 0 && <SaleAnnouncement lines=\{STORE_ANNOUNCEMENT\} \/>/)
+    expect(src).not.toMatch(/\b(headers|cookies)\(\)/)
   })
 })

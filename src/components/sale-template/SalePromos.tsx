@@ -177,6 +177,14 @@ function Checklist({ checklist }: { checklist: SaleChecklist }) {
   return (
     <section id={checklist.id} aria-labelledby={headingId} className="scroll-mt-24">
       <PromoReveal className="mx-auto max-w-4xl text-center">
+        {checklist.eyebrow && (
+          <p
+            data-reveal="rise"
+            className="mb-4 text-[0.8rem] font-semibold uppercase tracking-[0.24em] text-kawai-red-700 sm:text-[0.85rem]"
+          >
+            {checklist.eyebrow}
+          </p>
+        )}
         <h2
           id={headingId}
           data-reveal="rise"

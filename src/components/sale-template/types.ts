@@ -202,7 +202,12 @@ export interface SaleMoment {
 }
 
 export interface SaleCloseContent {
-  eyebrow: string
+  /**
+   * The small line over the close's dated heading. Optional
+   * (kawai-store-clearance-banner, Dec 2, 2026): omitted, the band shows the
+   * heading alone (the store holiday page).
+   */
+  eyebrow?: string | undefined
   heading: string
   /**
    * The campaign's one line under the lockup. May carry the `{location}`
@@ -249,6 +254,11 @@ export interface SaleCta {
  */
 export interface SaleChecklist {
   id: string
+  /**
+   * Optional short line above the heading, set as a plain paragraph (never a
+   * heading). kawai-store-clearance-banner, Dec 2, 2026.
+   */
+  eyebrow?: string | undefined
   heading: string
   items: readonly string[]
 }

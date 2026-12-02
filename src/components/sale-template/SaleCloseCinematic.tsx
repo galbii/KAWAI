@@ -95,9 +95,11 @@ export function SaleCloseCinematic({
           </div>
 
           <p data-reveal="rise" className="mt-8 sm:mt-10">
-            <span className="block text-sm font-semibold text-white/90 sm:text-base">{close.eyebrow}</span>
+            {close.eyebrow && (
+              <span className="mb-2 block text-sm font-semibold text-white/90 sm:text-base">{close.eyebrow}</span>
+            )}
             <span
-              className="mt-2 block text-balance text-[clamp(1.7rem,3.6vw,2.9rem)] leading-[1.08] text-white"
+              className="block text-balance text-[clamp(1.7rem,3.6vw,2.9rem)] leading-[1.08] text-white"
               style={{ fontFamily: DISPLAY, fontWeight: 900, letterSpacing: '-0.01em' }}
             >
               {close.heading}
