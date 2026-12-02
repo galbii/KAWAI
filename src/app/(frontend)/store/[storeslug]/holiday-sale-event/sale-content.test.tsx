@@ -395,13 +395,15 @@ describe('store holiday-sale-event v4: fewer words, color division, Instrumental
   const read = (f: string) => readFileSync(new URL(f, templateDir), 'utf8')
   const code = (f: string) => read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
 
-  it('the hero is badge, headline, one support line and the CTA pair, nothing else', () => {
+  it('the hero is headline, one support line and the CTA pair, nothing else', () => {
     // kawai-store-clearance-banner (Dec 2, 2026) adds the client's announcement
-    // band above the badge; it is outside the v4 word count below.
-    expect(Object.keys(sale.hero).sort()).toEqual(['announcement', 'badge', 'image', 'inset', 'lockup', 'support'])
-    expect(sale.hero.badge).toEqual(HERO_BADGE)
+    // band; it is outside the v4 word count below. Same task: the "Limited
+    // Time Offer" badge is removed from the hero ("can we remove the limited
+    // time offer"); HERO_BADGE still names the close's eyebrow.
+    expect(Object.keys(sale.hero).sort()).toEqual(['announcement', 'image', 'inset', 'lockup', 'support'])
+    expect(sale.hero.badge).toBeUndefined()
     expect(`${HERO_BADGE.lead} ${HERO_BADGE.script}`).toBe('Limited Time Offer')
-    const words = [`${HERO_BADGE.lead} ${HERO_BADGE.script}`, lockupText(sale.hero.lockup), sale.hero.support]
+    const words = [lockupText(sale.hero.lockup), sale.hero.support]
       .join(' ')
       .split(/\s+/).length
     // v3's stack was 29 words before the buttons (pill, event line, lockup,
@@ -639,11 +641,12 @@ describe('store holiday-sale-event: the clearance announcement band (kawai-store
     expect(fin?.heading).toEqual({ kind: 'text', text: FINANCING_LINE })
   })
 
-  it('renders at the top of the hero as plain text, before the badge, with the lockup the only h1', () => {
+  it('renders at the top of the hero as plain text, with no Limited Time Offer badge and the lockup the only h1', () => {
     const html = renderHero(sale.hero)
     const band = html.indexOf('data-hero-announcement')
     expect(band).toBeGreaterThan(-1)
-    expect(band).toBeLessThan(html.indexOf(HERO_BADGE.lead))
+    expect(band).toBeLessThan(html.search(/<h1[\s>]/))
+    expect(html).not.toContain(HERO_BADGE.lead)
     expect(html).toContain('>Factory demand immediate clearance<')
     expect(html).toContain('>0% financing on every products<')
     expect(html.match(/<h1[\s>]/g)?.length).toBe(1)

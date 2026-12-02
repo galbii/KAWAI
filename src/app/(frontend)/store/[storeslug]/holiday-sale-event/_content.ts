@@ -230,9 +230,11 @@ export const fallFinancingSale: SaleContent = {
     // the buttons are gone. The sale-event date stays as the one support line;
     // financing and the other offers keep their own dates in their spreads.
     // kawai-store-clearance-banner (Dec 2, 2026): the client's two lines in a
-    // bold band at the very top of the hero, above the badge.
+    // bold band at the very top of the hero.
+    // Same task, Chance, Dec 2, 2026: "can we remove the limited time offer".
+    // The hero's "Limited Time Offer" badge band is gone; the announcement
+    // band is the hero's only strip. HERO_BADGE stays for the close's eyebrow.
     announcement: STORE_ANNOUNCEMENT,
-    badge: HERO_BADGE,
     lockup: HEADLINES.hero,
     support: SALE_EVENT.offers,
     image: ART.heroRoom,
