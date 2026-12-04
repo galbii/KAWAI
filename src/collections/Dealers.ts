@@ -1,27 +1,9 @@
-import type {
-  CollectionConfig,
-  CollectionAfterChangeHook,
-  CollectionBeforeValidateHook,
-  FieldAccess,
-} from 'payload'
+import type { CollectionConfig, CollectionAfterChangeHook, FieldAccess } from 'payload'
 import { imageField } from '@/lib/payload/fields/media'
 import { slugBeforeDuplicate } from '@/lib/payload/fields/slug'
 import { revalidatePath, revalidateTag } from 'next/cache'
-import { nominatimGeocode } from '@/lib/payload/geocode'
+import { dealerGuardrails } from '@/lib/dealers/guardrails-hook'
 
-/**
- * Auto-geocodes the dealer address using Nominatim (OpenStreetMap) before validation.
- * Free, no API key required. Respects the 1 req/sec usage policy.
- *
- * Triggers when:
- *   - Creating a new dealer without coordinates
- *   - Updating a dealer whose address (street/city/state/zipCode) changed
- *
- * Skips when:
- *   - Address didn't change (coords stay as-is, safe to manually fine-tune)
- *   - Address is incomplete (no street, city, or state)
- *   - On create: the admin manually entered coordinates
- */
 /**
  * Field-level read guard for internal-only data.
  *
@@ -31,54 +13,6 @@ import { nominatimGeocode } from '@/lib/payload/geocode'
  * Any field carrying non-public business data must use this guard.
  */
 const internalFieldAccess: FieldAccess = ({ req: { user } }) => Boolean(user)
-
-const geocodeDealerAddress: CollectionBeforeValidateHook = async ({ data, originalDoc, operation }) => {
-  if (!data) return data
-
-  // Merge partial incoming address with existing so we always have a full address
-  const address = {
-    ...(originalDoc?.address ?? {}),
-    ...(data.address ?? {}),
-  }
-  const prev = originalDoc?.address
-
-  // Detect if any address field changed
-  const addressChanged =
-    address.street !== prev?.street ||
-    address.city !== prev?.city ||
-    address.state !== prev?.state ||
-    address.zipCode !== prev?.zipCode
-
-  // Skip if address is too incomplete to geocode meaningfully (need at least state)
-  const hasMinimalAddress = Boolean(address.state)
-
-  // Create: geocode if no coords were manually provided
-  // Update: geocode whenever the address changes (overwrites existing coords)
-  const shouldGeocode =
-    hasMinimalAddress &&
-    ((operation === 'create' && !data.coordinates?.latitude) ||
-      (operation === 'update' && addressChanged))
-
-  if (!shouldGeocode) return data
-
-  const displayAddress = [address.street, address.city, address.state, address.zipCode]
-    .filter(Boolean)
-    .join(', ')
-
-  const coords = await nominatimGeocode(
-    address,
-    'KawaiPianoRetailPlatform/1.0 (admin dealer geocoding)',
-  )
-
-  if (coords) {
-    data.coordinates = coords
-    console.log(`✅ [Dealers] Geocoded "${displayAddress}" → ${coords.latitude}, ${coords.longitude}`)
-  } else {
-    console.warn(`⚠️ [Dealers] Nominatim returned no results for: ${displayAddress}`)
-  }
-
-  return data
-}
 
 const revalidateDealer: CollectionAfterChangeHook = async ({ doc, context }) => {
   // Prevent infinite loops
@@ -121,7 +55,7 @@ export const Dealers: CollectionConfig = {
     group: 'Business',
     useAsTitle: 'dealerName',
     description: 'Manage authorized Kawai piano dealers with location, contact information, and service details for the dealer finder map.',
-    defaultColumns: ['dealerName', 'dealerType', 'city', 'state', 'isActive', 'updatedAt'],
+    defaultColumns: ['dealerName', 'listingType', 'dealerType', 'isActive', 'updatedAt'],
     components: {
       beforeList: [
         '/components/admin/FindADealerButton#SeedDealersButton',
@@ -136,7 +70,8 @@ export const Dealers: CollectionConfig = {
     read: () => true, // Public read access for dealer finder
   },
   hooks: {
-    beforeValidate: [geocodeDealerAddress],
+    // Normalize + geocode + save-time guardrails (see src/lib/dealers/validation.ts)
+    beforeValidate: [dealerGuardrails],
     afterChange: [revalidateDealer],
   },
   fields: [
@@ -174,6 +109,34 @@ export const Dealers: CollectionConfig = {
         description: 'Controls whether this dealer appears in the dealer finder',
         position: 'sidebar'
       }
+    },
+    {
+      name: 'listingType',
+      type: 'select',
+      defaultValue: 'showroom',
+      index: true,
+      options: [
+        { label: 'Showroom (physical store)', value: 'showroom' },
+        { label: 'Online retailer', value: 'online' },
+      ],
+      admin: {
+        position: 'sidebar',
+        description:
+          'Online retailers need only a website URL. They show a "Shop Online" link instead of a city and phone, stay off the map, and are left out of Near Me results. Showrooms need street, city, state, ZIP, phone and a map pin.',
+      },
+    },
+    {
+      name: 'dataWarnings',
+      type: 'textarea',
+      label: 'Data warnings',
+      access: { read: internalFieldAccess },
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        description:
+          'Filled automatically on save: possible duplicates, older data problems, and pin checks that could not run. Fix what you can — these do not block saving.',
+        condition: (data) => Boolean(data?.['dataWarnings']),
+      },
     },
     {
       name: 'isFeatured',
@@ -220,7 +183,7 @@ export const Dealers: CollectionConfig = {
                   type: 'text',
                   required: false,
                   admin: {
-                    description: 'Primary phone number (e.g., "636-265-2866" or "(636) 265-2866")',
+                    description: '10-digit phone, saved as 555-555-5555 (an "ext. 12" suffix is kept). Required for showrooms.',
                     placeholder: '(555) 123-4567'
                   }
                 },
@@ -235,7 +198,7 @@ export const Dealers: CollectionConfig = {
                   name: 'website',
                   type: 'text',
                   admin: {
-                    description: 'Dealer website URL (include https://)',
+                    description: 'Dealer website URL (include https://). Required for online retailers — use the Kawai product page shoppers should land on.',
                     placeholder: 'https://example.com'
                   },
                   validate: (val: string | null | undefined) => {
@@ -291,7 +254,7 @@ export const Dealers: CollectionConfig = {
                   name: 'state',
                   type: 'text',
                   admin: {
-                    description: 'State or region (2-letter abbreviation preferred: MO, CA, NY)',
+                    description: '2-letter state or province code (MO, CA, BC, ON). Full names are converted automatically, and the country is set from it.',
                     placeholder: 'MO'
                   }
                 },
@@ -299,7 +262,7 @@ export const Dealers: CollectionConfig = {
                   name: 'zipCode',
                   type: 'text',
                   admin: {
-                    description: 'ZIP or postal code',
+                    description: 'US: 5-digit ZIP or ZIP+4 (keep leading zeros). Canada: A1A 1A1.',
                     placeholder: '63367'
                   }
                 },
@@ -308,7 +271,7 @@ export const Dealers: CollectionConfig = {
                   type: 'text',
                   defaultValue: 'USA',
                   admin: {
-                    description: 'Country (defaults to USA)'
+                    description: 'Set automatically from the state/province code (USA or Canada).'
                   }
                 }
               ],
@@ -336,6 +299,16 @@ export const Dealers: CollectionConfig = {
                   admin: {
                     step: 0.000001,
                     description: 'Auto-filled from the address above. Override only if the geocoded pin is inaccurate.'
+                  }
+                },
+                {
+                  name: 'pinVerified',
+                  type: 'checkbox',
+                  label: 'Pin checked by hand',
+                  defaultValue: false,
+                  admin: {
+                    description:
+                      'Tick only after confirming the pin on a map. It lets the pin save even if it is outside the state or more than 25 miles from the ZIP (e.g. a new ZIP the geocoder does not know). Cleared automatically when the address is re-geocoded.'
                   }
                 }
               ],
