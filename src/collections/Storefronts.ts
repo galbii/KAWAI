@@ -356,6 +356,45 @@ export const Storefronts: CollectionConfig = {
               }
             },
             {
+              name: 'holidayClosures',
+              type: 'array',
+              labels: {
+                singular: 'Closure',
+                plural: 'Holiday Closures',
+              },
+              fields: [
+                {
+                  name: 'label',
+                  type: 'text',
+                  admin: { description: 'Optional, e.g. "Christmas" or "New Year"' },
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'startDate',
+                      type: 'date',
+                      required: true,
+                      admin: { date: { pickerAppearance: 'dayOnly', displayFormat: 'MMM d, yyyy' }, width: '50%' },
+                    },
+                    {
+                      name: 'endDate',
+                      type: 'date',
+                      admin: {
+                        date: { pickerAppearance: 'dayOnly', displayFormat: 'MMM d, yyyy' },
+                        width: '50%',
+                        description: 'Leave empty for a single day',
+                      },
+                    },
+                  ],
+                },
+              ],
+              admin: {
+                description: 'Dates the showroom is closed. Shown under the hours on the store page and hidden automatically once the dates have passed.',
+                initCollapsed: false,
+              },
+            },
+            {
               name: 'features',
               type: 'array',
               required: true,

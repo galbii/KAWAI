@@ -23,6 +23,7 @@ import type { Metadata } from 'next';
 import { unstable_cache } from 'next/cache';
 import { getSite, getSiteUrl, getSiteAlternates, type Site } from '@/lib/site-context'
 import { exclusiveSite, isAvailableOnSite } from '@/lib/site-availability'
+import { upcomingClosures } from '@/lib/holiday-closures'
 
 /**
  * Transform raw Payload storefront data into structured HomePageData format
@@ -50,6 +51,8 @@ function transformStorefrontData(rawData: any, homePageData: any): HomePageData 
       showroomDescription: rawData.showroomDescription,
       showroomInfo: rawData.showroomInfo,
       hours: rawData.hours,
+      // Filtered on the server so the client never hydrates different HTML
+      holidayClosures: upcomingClosures(rawData.holidayClosures),
       features: rawData.features,
       mapApiKey: rawData.mapApiKey,
       showroomCtas: rawData.showroomCtas,

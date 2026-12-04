@@ -160,6 +160,19 @@ export function ShowroomLocation({ data = DEFAULT_SHOWROOM_DATA }: ShowroomLocat
                       </div>
                     ))}
                   </div>
+                  {data.holidayClosures && data.holidayClosures.length > 0 && (
+                    <div className="mt-6 rounded-lg border border-kawai-red/20 bg-kawai-red/5 px-4 py-3 text-sm">
+                      <p className="font-semibold text-kawai-black mb-2">Holiday Closures</p>
+                      <ul className="space-y-1 text-kawai-black/80">
+                        {data.holidayClosures.map((closure, index) => (
+                          <li key={index} className="flex justify-between gap-4">
+                            <span>{closure.label ?? 'Closed'}</span>
+                            <span className="font-medium text-kawai-black">{closure.dates}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
 
                 {/* Right Column: CTA */}
