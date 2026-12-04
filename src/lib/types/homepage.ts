@@ -57,6 +57,8 @@ export interface ShowroomSectionData {
   showroomDescription: string
   showroomInfo: ShowroomInfo
   hours: ShowroomHours[]
+  /** Upcoming closures only, already filtered + formatted server-side (see upcomingClosures) */
+  holidayClosures?: { label: string | null; dates: string }[]
   features: ShowroomFeature[]
   mapApiKey?: string | null
   showroomCtas: ShowroomCtas

@@ -10075,6 +10075,23 @@ export interface Storefront {
     id?: string | null;
   }[];
   /**
+   * Dates the showroom is closed. Shown under the hours on the store page and hidden automatically once the dates have passed.
+   */
+  holidayClosures?:
+    | {
+        /**
+         * Optional, e.g. "Christmas" or "New Year"
+         */
+        label?: string | null;
+        startDate: string;
+        /**
+         * Leave empty for a single day
+         */
+        endDate?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
    * Key features and services offered at the showroom
    */
   features: {
@@ -12693,6 +12710,14 @@ export interface StorefrontsSelect<T extends boolean = true> {
     | {
         day?: T;
         time?: T;
+        id?: T;
+      };
+  holidayClosures?:
+    | T
+    | {
+        label?: T;
+        startDate?: T;
+        endDate?: T;
         id?: T;
       };
   features?:
