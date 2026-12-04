@@ -1664,7 +1664,10 @@ export async function getNearbyDealersDirect(
       collection: 'dealers',
       where: {
         isActive: { equals: true },
-        slug: { not_equals: excludeSlug }
+        slug: { not_equals: excludeSlug },
+        // Online retailers have no showroom, so they're never "nearby".
+        // not_equals keeps legacy docs with no listingType key (= showroom).
+        listingType: { not_equals: 'online' },
       },
       select: {
         dealerName: true,

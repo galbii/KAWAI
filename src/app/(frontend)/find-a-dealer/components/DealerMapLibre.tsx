@@ -7,6 +7,7 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import './dealer-map.css'
 import type { Dealer } from '@/payload-types'
 import type { DealerWithDistance } from '../types'
+import { isOnlineListing } from '@/lib/dealers/listing-type'
 import { Phone, Navigation, Globe, MapPin, ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import { trackCTAClick } from '@/lib/analytics/unified-tracking'
@@ -390,7 +391,7 @@ export function DealerMapLibre({
   useEffect(() => {
     if (selectedDealer) {
       const dealer = dealers.find(d => d.id === selectedDealer)
-      if (dealer?.coordinates?.latitude && dealer?.coordinates?.longitude) {
+      if (dealer && !isOnlineListing(dealer) && dealer.coordinates?.latitude && dealer.coordinates?.longitude) {
         const lat = dealer.coordinates.latitude
         const lng = dealer.coordinates.longitude
 
@@ -470,6 +471,8 @@ export function DealerMapLibre({
     >
       {/* Dealer Markers */}
       {dealers.map(dealer => {
+        // Online retailers have no showroom to visit — never place a marker
+        if (isOnlineListing(dealer)) return null
         if (!dealer.coordinates?.latitude || !dealer.coordinates?.longitude) {
           return null
         }

@@ -166,7 +166,9 @@ const getActiveDealersForFunnel = unstable_cache(
       const payload = await getPayloadClient()
       const result = await payload.find({
         collection: 'dealers',
-        where: { isActive: { equals: true } },
+        // Nearest-dealer results are showrooms only (legacy docs with no
+        // listingType key still match not_equals).
+        where: { isActive: { equals: true }, listingType: { not_equals: 'online' } },
         select: {
           dealerName: true,
           slug: true,

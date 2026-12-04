@@ -3,7 +3,7 @@
 import { LayoutGroup, motion } from 'framer-motion'
 import { cn } from '@/lib/utils'
 
-export type DealerType = 'all' | 'shigeru' | 'acoustic' | 'digital'
+export type DealerType = 'all' | 'shigeru' | 'acoustic' | 'digital' | 'online'
 
 interface Props {
   selected: DealerType
@@ -13,6 +13,7 @@ interface Props {
     shigeru: number
     acoustic: number
     digital: number
+    online: number
   }
 }
 
@@ -21,13 +22,14 @@ const OPTIONS: { value: DealerType; label: string }[] = [
   { value: 'digital', label: 'Digital Piano' },
   { value: 'acoustic', label: 'Acoustic Piano' },
   { value: 'shigeru', label: 'Shigeru Kawai' },
+  { value: 'online', label: 'Online Retailers' },
 ]
 
 export function DealerTypeFilter({ selected, onChange, counts }: Props) {
   return (
     <LayoutGroup id="dealer-type-tabs">
       <nav className="flex items-center gap-0" aria-label="Dealer type filter">
-        {OPTIONS.map((opt) => {
+        {OPTIONS.filter(opt => opt.value !== 'online' || counts.online > 0).map((opt) => {
           const isSelected = selected === opt.value
           return (
             <button

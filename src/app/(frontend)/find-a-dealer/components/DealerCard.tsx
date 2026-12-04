@@ -5,7 +5,8 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { DealerWithDistance } from '../types'
-import { MapPin, Phone, ExternalLink, ArrowRight, ChevronDown, Navigation, Star } from 'lucide-react'
+import { MapPin, Phone, ExternalLink, ArrowRight, ChevronDown, Navigation, Star, Globe } from 'lucide-react'
+import { isOnlineListing } from '@/lib/dealers/listing-type'
 import { cn } from '@/lib/utils'
 import { trackCTAClick } from '@/lib/analytics/unified-tracking'
 
@@ -21,6 +22,8 @@ export function DealerCard({ dealer, isSelected, onSelect }: Props) {
   const formatDay = (day: string) => day.charAt(0).toUpperCase() + day.slice(1, 3)
 
   const isStorefront = dealer.source === 'storefront'
+  const isOnline = isOnlineListing(dealer)
+  const website = dealer.contactInfo?.website?.trim() || null
   const detailHref = isStorefront ? `/store/${dealer.slug}` : `/find-a-dealer/${dealer.slug}`
 
   const hasShigeru = dealer.shigeruKawaiDealer === true
@@ -117,8 +120,16 @@ export function DealerCard({ dealer, isSelected, onSelect }: Props) {
           </div>
         )}
 
+        {/* Online retailers: no city/phone — label the listing type instead */}
+        {isOnline && (
+          <div className="flex items-center gap-1.5 mb-3">
+            <Globe className="w-3.5 h-3.5 text-kawai-charcoal/50 flex-shrink-0" strokeWidth={2} aria-hidden="true" />
+            <span className="text-[13px] text-kawai-charcoal/75">Online retailer</span>
+          </div>
+        )}
+
         {/* Location */}
-        {(dealer.address?.city || dealer.address?.state) && (
+        {!isOnline && (dealer.address?.city || dealer.address?.state) && (
           <div className="flex items-center gap-1.5 mb-3">
             <MapPin className="w-3.5 h-3.5 text-kawai-charcoal/35 flex-shrink-0" strokeWidth={2} />
             <span className="text-[13px] text-kawai-charcoal/65">
@@ -153,7 +164,29 @@ export function DealerCard({ dealer, isSelected, onSelect }: Props) {
       <div className="px-5 pb-4">
         <div className="border-t border-kawai-neutral/50 mb-3" />
         <div className="flex gap-2">
-          {dealer.contactInfo?.phone && (
+          {isOnline && website && (
+            <a
+              href={website}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Shop Online at ${dealer.dealerName} (opens in a new tab)`}
+              className="flex-1 flex items-center justify-center gap-1.5 py-2.5 text-[12px] font-medium text-kawai-charcoal bg-white hover:bg-kawai-pearl rounded-full transition-colors border border-kawai-neutral hover:border-kawai-charcoal/30"
+              onClick={(e) => {
+                e.stopPropagation()
+                trackCTAClick({
+                  blockType: 'find-a-dealer-page',
+                  blockData: {},
+                  ctaText: 'Shop Online',
+                  destination: website,
+                  additionalProps: { dealer_name: dealer.dealerName || '' },
+                })
+              }}
+            >
+              <ExternalLink className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
+              Shop Online
+            </a>
+          )}
+          {!isOnline && dealer.contactInfo?.phone && (
             <a
               href={`tel:${dealer.contactInfo.phone}`}
               className="flex-1 flex items-center justify-center gap-1.5 py-2.5 text-[12px] font-medium text-kawai-charcoal bg-white hover:bg-kawai-pearl rounded-full transition-colors border border-kawai-neutral hover:border-kawai-charcoal/30"
@@ -195,7 +228,7 @@ export function DealerCard({ dealer, isSelected, onSelect }: Props) {
             <div className="border-t border-kawai-neutral/60 bg-kawai-pearl/30 px-5 py-4 space-y-4">
 
               {/* Address */}
-              {(dealer.address?.street || dealer.address?.city) && (
+              {!isOnline && (dealer.address?.street || dealer.address?.city) && (
                 <motion.div
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -248,7 +281,7 @@ export function DealerCard({ dealer, isSelected, onSelect }: Props) {
               )}
 
               {/* Directions Button */}
-              {dealer.address && (
+              {!isOnline && dealer.address && (
                 <motion.div
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -281,7 +314,7 @@ export function DealerCard({ dealer, isSelected, onSelect }: Props) {
               )}
 
               {/* Business Hours */}
-              {dealer.hours && dealer.hours.length > 0 && (
+              {!isOnline && dealer.hours && dealer.hours.length > 0 && (
                 <motion.div
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
