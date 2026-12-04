@@ -16,6 +16,7 @@ import { DealerFinderMobile } from './components/DealerFinderMobile'
 import { cn } from '@/lib/utils'
 import { calculateDistance } from '@/lib/utils/dealer-search'
 import { classifyDealerCountry } from '@/lib/utils/dealer-country'
+import { isOnlineListing } from '@/lib/dealers/listing-type'
 import { MapPin, ChevronDown, X, List, Columns2 } from 'lucide-react'
 import './components/animations.css'
 
@@ -46,8 +47,9 @@ export function DealerFinderClient({ dealers, heading, site = 'us', headingLevel
   const [searchResults, setSearchResults] = useState<DealerWithDistance[]>([])
 
   const dealerCounts = useMemo(() => {
-    const counts = { all: dealers.length, shigeru: 0, acoustic: 0, digital: 0 }
+    const counts = { all: dealers.length, shigeru: 0, acoustic: 0, digital: 0, online: 0 }
     dealers.forEach(dealer => {
+      if (isOnlineListing(dealer)) counts.online++
       if (dealer.shigeruKawaiDealer) counts.shigeru++
       if (dealer.acousticPianoDealer) counts.acoustic++
       if (dealer.digitalPianoDealer) counts.digital++
@@ -66,6 +68,17 @@ export function DealerFinderClient({ dealers, heading, site = 'us', headingLevel
   }, [dealers])
 
   const filteredDealers: DealerWithDistance[] = useMemo(() => {
+    // Online retailers get their own tab: no distance, unaffected by a location search
+    if (dealerTypeFilter === 'online') {
+      return dealers
+        .filter(dealer => isOnlineListing(dealer))
+        .filter(dealer =>
+          countryFilter === 'all' || classifyDealerCountry(dealer.address?.country) === countryFilter,
+        )
+        .map(({ distance: _distance, ...dealer }) => ({ ...dealer }) as DealerWithDistance)
+        .sort((a, b) => (a.dealerName || '').localeCompare(b.dealerName || ''))
+    }
+
     let result = searchResults.length > 0
       ? searchResults.map(dealer => ({ ...dealer }))
       : dealers.map(dealer => ({ ...dealer }))
@@ -85,6 +98,8 @@ export function DealerFinderClient({ dealers, heading, site = 'us', headingLevel
     }
 
     if (searchLocation) {
+      // Near Me / location results are showrooms only
+      result = result.filter(dealer => !isOnlineListing(dealer))
       result = result.map(dealer => {
         if (!dealer.coordinates?.latitude || !dealer.coordinates?.longitude) return dealer
         const distance = calculateDistance(
@@ -151,7 +166,8 @@ export function DealerFinderClient({ dealers, heading, site = 'us', headingLevel
   const typeLabel =
     dealerTypeFilter === 'shigeru' ? 'Shigeru Kawai' :
     dealerTypeFilter === 'acoustic' ? 'Acoustic Piano' :
-    dealerTypeFilter === 'digital' ? 'Digital Piano' : null
+    dealerTypeFilter === 'digital' ? 'Digital Piano' :
+    dealerTypeFilter === 'online' ? 'Online Retailer' : null
 
   return (
     <>
@@ -308,7 +324,7 @@ export function DealerFinderClient({ dealers, heading, site = 'us', headingLevel
 
           {/* Context banner — slides in/out when location search is active */}
           <AnimatePresence>
-            {searchLocation && searchLocationLabel && (
+            {searchLocation && searchLocationLabel && dealerTypeFilter !== 'online' && (
               <motion.div
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: 'auto', opacity: 1 }}
@@ -366,7 +382,7 @@ export function DealerFinderClient({ dealers, heading, site = 'us', headingLevel
               ) : (
                 <div className="flex items-center justify-center h-full p-12">
                   <EmptyState
-                    hasLocation={!!searchLocation}
+                    hasLocation={!!searchLocation && dealerTypeFilter !== 'online'}
                     selectedRadius={selectedRadius}
                     typeLabel={typeLabel}
                     canExpandRadius={nextRadius !== undefined}
@@ -387,11 +403,11 @@ export function DealerFinderClient({ dealers, heading, site = 'us', headingLevel
                     dealers={filteredDealers}
                     selectedDealer={selectedDealer}
                     onDealerSelect={handleDealerSelect}
-                    searchLabel={searchLocationLabel || undefined}
+                    searchLabel={(dealerTypeFilter !== 'online' && searchLocationLabel) || undefined}
                   />
                 ) : (
                   <EmptyState
-                    hasLocation={!!searchLocation}
+                    hasLocation={!!searchLocation && dealerTypeFilter !== 'online'}
                     selectedRadius={selectedRadius}
                     typeLabel={typeLabel}
                     canExpandRadius={nextRadius !== undefined}

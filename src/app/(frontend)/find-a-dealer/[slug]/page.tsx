@@ -6,6 +6,7 @@ import { getDealerBySlugDirect, getNearbyDealersDirect } from '@/lib/payload/que
 import { DealerBusinessSchema } from '@/components/seo/DealerBusinessSchema'
 import { getSite, getSiteUrl, getSiteAlternates, localeFromSite, type Locale } from '@/lib/site-context'
 import type { Media } from '@/payload-types'
+import { isOnlineListing } from '@/lib/dealers/listing-type'
 
 // Component imports
 import { DealerHero } from './components/DealerHero'
@@ -70,11 +71,17 @@ export async function generateMetadata(
     const state = dealer.address?.state
     const locationText = city && state ? `${city}, ${state}` : ''
 
-    const autoTitle = locationText
-      ? `Piano Dealer in ${locationText} | ${dealer.dealerName} | KAWAI`
-      : `${dealer.dealerName} | Authorized Kawai Piano Dealer`
+    const online = isOnlineListing(dealer)
 
-    const autoDescription = `${dealer.dealerName} — Authorized Kawai piano dealer in ${locationText}. Call ${dealer.contactInfo?.phone || 'us'} or visit our showroom at ${dealer.address?.street}.`
+    const autoTitle = online
+      ? `${dealer.dealerName} | Authorized Kawai Online Retailer`
+      : locationText
+        ? `Piano Dealer in ${locationText} | ${dealer.dealerName} | KAWAI`
+        : `${dealer.dealerName} | Authorized Kawai Piano Dealer`
+
+    const autoDescription = online
+      ? `${dealer.dealerName} is an authorized online retailer of Kawai pianos. Shop Kawai online.`
+      : `${dealer.dealerName} — Authorized Kawai piano dealer in ${locationText}. Call ${dealer.contactInfo?.phone || 'us'} or visit our showroom at ${dealer.address?.street}.`
 
     // CMS overrides take priority (locale-aware: en-CA values returned on CA domain)
     const title = dealer.seo?.metaTitle || autoTitle
@@ -123,8 +130,11 @@ async function DealerContent({ slug }: { slug: string }) {
 
   if (!dealer) notFound()
 
+  // Online retailers have no showroom: no map, address, directions or nearby dealers
+  const online = isOnlineListing(dealer)
+
   const nearbyDealers =
-    dealer.coordinates?.latitude && dealer.coordinates?.longitude
+    !online && dealer.coordinates?.latitude && dealer.coordinates?.longitude
       ? await getNearbyDealersDirect(
           dealer.coordinates.latitude,
           dealer.coordinates.longitude,
@@ -138,7 +148,8 @@ async function DealerContent({ slug }: { slug: string }) {
   const hasEmail = Boolean(dealer.contactInfo?.email?.trim())
   const hasWebsite = Boolean(dealer.contactInfo?.website?.trim())
   const hasCoords =
-    dealer.coordinates?.latitude != null && dealer.coordinates?.longitude != null
+    !online && dealer.coordinates?.latitude != null && dealer.coordinates?.longitude != null
+  const hasAddress = !online && Boolean(dealer.address?.street || dealer.address?.city)
 
   return (
     <>
@@ -151,8 +162,8 @@ async function DealerContent({ slug }: { slug: string }) {
       {/* Fixed overlay back button — top-left, fades when sticky nav appears */}
       <BackToDealersButton />
 
-      {/* Local business structured data for Google */}
-      <DealerBusinessSchema dealer={dealer} />
+      {/* Local business structured data for Google (physical showrooms only) */}
+      {!online && <DealerBusinessSchema dealer={dealer} />}
 
       {/* Sticky nav — appears after hero */}
       <DealerStickyNav dealer={dealer} />
@@ -160,8 +171,8 @@ async function DealerContent({ slug }: { slug: string }) {
       {/* Full-bleed hero */}
       <DealerHero
         dealerName={dealer.dealerName}
-        city={dealer.address?.city}
-        state={dealer.address?.state}
+        city={online ? undefined : dealer.address?.city}
+        state={online ? undefined : dealer.address?.state}
         isFeatured={dealer.isFeatured}
         yearEstablished={dealer.yearEstablished}
       />
@@ -174,22 +185,26 @@ async function DealerContent({ slug }: { slug: string }) {
             {/* ── Left column (2/3): Map → About → Services ── */}
             <div className="lg:col-span-2 space-y-14">
 
-              {/* Map section */}
-              <div>
-                <div className="text-xs text-kawai-red font-medium tracking-[0.2em] uppercase mb-6">
-                  Location
-                </div>
-                <DealerMap dealer={dealer} />
-                {dealer.address && (
-                  <p className="mt-3 text-sm text-kawai-black/60 leading-relaxed">
-                    {dealer.address.street} · {dealer.address.city}, {dealer.address.state}{' '}
-                    {dealer.address.zipCode}
-                  </p>
-                )}
-              </div>
+              {/* Map section — showrooms only */}
+              {!online && (
+                <>
+                  <div>
+                    <div className="text-xs text-kawai-red font-medium tracking-[0.2em] uppercase mb-6">
+                      Location
+                    </div>
+                    <DealerMap dealer={dealer} />
+                    {dealer.address && (
+                      <p className="mt-3 text-sm text-kawai-black/60 leading-relaxed">
+                        {dealer.address.street} · {dealer.address.city}, {dealer.address.state}{' '}
+                        {dealer.address.zipCode}
+                      </p>
+                    )}
+                  </div>
 
-              {/* Divider */}
-              <div className="h-px bg-kawai-pearl border-t border-kawai-black/10" />
+                  {/* Divider */}
+                  <div className="h-px bg-kawai-pearl border-t border-kawai-black/10" />
+                </>
+              )}
 
               {/* About + services */}
               <DealerInfo dealer={dealer} />
@@ -205,7 +220,7 @@ async function DealerContent({ slug }: { slug: string }) {
                     {/* Header */}
                     <div>
                       <div className="text-xs text-kawai-red font-medium tracking-[0.2em] uppercase mb-2">
-                        Authorized Dealer
+                        {online ? 'Authorized Online Retailer' : 'Authorized Dealer'}
                       </div>
                       <h2 className="text-xl sm:text-2xl font-bold text-kawai-black leading-tight uppercase">
                         {dealer.dealerName}
@@ -214,7 +229,7 @@ async function DealerContent({ slug }: { slug: string }) {
                     </div>
 
                     {/* Address */}
-                    {dealer.address && (
+                    {hasAddress && (
                       <div className="flex items-start space-x-3">
                         <div className="w-5 h-5 bg-kawai-red/10 rounded-full flex items-center justify-center mt-0.5 flex-shrink-0">
                           <svg className="w-2.5 h-2.5 text-kawai-red" fill="currentColor" viewBox="0 0 24 24">
@@ -268,15 +283,22 @@ async function DealerContent({ slug }: { slug: string }) {
 
                     {/* CTAs */}
                     <div className="space-y-3">
-                      {/* Visit Website link */}
+                      {/* Visit Website / Shop Online link */}
                       {hasWebsite && dealer.contactInfo?.website && (
                         <a
                           href={dealer.contactInfo.website}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center justify-center space-x-2 w-full border border-kawai-black/20 hover:border-kawai-red text-kawai-black hover:text-kawai-red px-6 py-3 font-medium transition-colors text-sm tracking-wide uppercase rounded-lg min-h-[44px] touch-manipulation"
+                          {...(online
+                            ? { 'aria-label': `Shop Online at ${dealer.dealerName} (opens in a new tab)` }
+                            : {})}
+                          className={
+                            online
+                              ? 'inline-flex items-center justify-center space-x-2 w-full bg-kawai-red hover:bg-kawai-black text-white px-6 py-3 font-medium transition-colors text-sm tracking-wide uppercase rounded-lg min-h-[44px] touch-manipulation'
+                              : 'inline-flex items-center justify-center space-x-2 w-full border border-kawai-black/20 hover:border-kawai-red text-kawai-black hover:text-kawai-red px-6 py-3 font-medium transition-colors text-sm tracking-wide uppercase rounded-lg min-h-[44px] touch-manipulation'
+                          }
                         >
-                          <span>Visit Website</span>
+                          <span>{online ? 'Shop Online' : 'Visit Website'}</span>
                           <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                             <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z" />
                           </svg>
@@ -308,7 +330,7 @@ async function DealerContent({ slug }: { slug: string }) {
         </div>
 
         {/* Related dealers — uses [#F5F5F5] section like homepage */}
-        <RelatedDealers dealers={nearbyDealers} currentCity={dealer.address?.city} />
+        {!online && <RelatedDealers dealers={nearbyDealers} currentCity={dealer.address?.city} />}
       </div>
     </>
   )

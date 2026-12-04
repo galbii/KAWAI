@@ -6,6 +6,7 @@ import type { DealerWithDistance } from '@/app/(frontend)/find-a-dealer/types'
 import { getSite } from '@/lib/site-context'
 import { extractStateAbbrev } from '@/lib/utils/us-states'
 import { calculateDistance } from '@/lib/utils/dealer-search'
+import { isOnlineListing } from '@/lib/dealers/listing-type'
 
 /** A dealer within this many miles of an official storefront is treated as the same location. */
 const DEDUP_RADIUS_MILES = 0.6
@@ -77,6 +78,7 @@ const getDealerMapData = unstable_cache(
           digitalPianoDealer: true,
           isFeatured: true,
           isActive: true,
+          listingType: true,
         },
         limit: 1000,
         sort: 'dealerName',
@@ -127,6 +129,8 @@ export async function DealerMapBlock({ heading, headingLevel = 'h1' }: Props) {
       Boolean(c?.latitude && c?.longitude))
 
   const dedupedDealers = dealers.filter(dealer => {
+    // Online retailers never sit on the map, so they can't collide with a storefront
+    if (isOnlineListing(dealer)) return true
     const lat = dealer.coordinates?.latitude
     const lng = dealer.coordinates?.longitude
     if (!lat || !lng) return true

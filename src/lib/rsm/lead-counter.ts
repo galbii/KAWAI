@@ -50,7 +50,7 @@ export async function incrementDealerLeadCount(dealerId: string): Promise<void> 
       id: dealerId,
       data: { leadCount: (current?.leadCount ?? 0) + 1 },
       depth: 0,
-      context: { skipRevalidation: true },
+      context: { skipRevalidation: true, skipGuardrails: true },
     })
   } catch (err) {
     console.error(`[lead-counter] Could not increment leadCount for ${dealerId}:`, err)

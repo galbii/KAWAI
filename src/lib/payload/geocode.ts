@@ -1,3 +1,5 @@
+import { normalizeRegion, parseNominatimReverse, type ReverseRegion } from '@/lib/dealers/validation'
+
 /**
  * Multi-provider geocoding utility for Payload CMS collection hooks.
  * Used by Dealers and Storefronts beforeValidate hooks.
@@ -33,6 +35,7 @@ type PhotonResult = {
   type: 'FeatureCollection'
   features: Array<{
     geometry: { type: 'Point'; coordinates: [number, number] } // [lng, lat]
+    properties?: { countrycode?: string; state?: string }
   }>
 }
 
@@ -45,6 +48,9 @@ interface AddressInput {
 }
 
 type Coords = { latitude: number; longitude: number }
+
+/** Result of a lookup that may fail for network reasons (as opposed to "no match"). */
+export type LookupResult<T> = { ok: true; value: T | null } | { ok: false }
 
 /** Maps common country names/codes to ISO 3166-1 alpha-2 for Nominatim structured search. */
 function toCountryCode(country: string | undefined): string {
@@ -73,8 +79,20 @@ function stripSuiteFromStreet(street: string): string {
     .trim()
 }
 
+/**
+ * Nominatim allows 1 request/second. A save can now make several calls
+ * (search passes + reverse + postal centroid), so space them out per process.
+ */
+let lastNominatimCall = 0
+async function nominatimThrottle(): Promise<void> {
+  const wait = lastNominatimCall + 1100 - Date.now()
+  if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait))
+  lastNominatimCall = Date.now()
+}
+
 async function fetchNominatim(params: URLSearchParams, userAgent: string): Promise<Coords | null> {
   try {
+    await nominatimThrottle()
     const res = await fetch(`https://nominatim.openstreetmap.org/search?${params.toString()}`, {
       headers: { 'User-Agent': userAgent, Accept: 'application/json' },
     })
@@ -141,13 +159,26 @@ async function fetchPhoton(address: AddressInput): Promise<Coords | null> {
 
   if (parts.length === 0) return null
 
+  // Photon has no country filter, so ask for several hits and keep the first one
+  // inside the record's country (and state/province, where Photon reports it).
+  // Never return a hit outside the record's country — that's how "Ontario, CA"
+  // once resolved to Ontario, Canada.
+  const country = toCountryCode(address.country)
+  const expectedState = normalizeRegion(address.state)?.code ?? null
+
   try {
-    const params = new URLSearchParams({ q: parts.join(', '), limit: '1' })
+    const params = new URLSearchParams({ q: parts.join(', '), limit: '5' })
     const res = await fetch(`https://photon.komoot.io/api/?${params.toString()}`, {
       headers: { Accept: 'application/json' },
     })
     const data = (await res.json()) as PhotonResult
-    const feature = data.features?.[0]
+    const feature = data.features?.find(f => {
+      const cc = f.properties?.countrycode?.toUpperCase()
+      if (cc !== country) return false
+      if (!expectedState || !f.properties?.state) return true
+      const state = normalizeRegion(f.properties.state)?.code
+      return !state || state === expectedState
+    })
     if (feature) {
       const [lng, lat] = feature.geometry.coordinates
       if (lat !== undefined && lng !== undefined && !isNaN(lat) && !isNaN(lng)) {
@@ -174,6 +205,7 @@ export async function nominatimGeocode(
   const structuredParams = new URLSearchParams({
     state: address.state,
     country,
+    countrycodes: country.toLowerCase(),
     format: 'json',
     limit: '1',
   })
@@ -188,7 +220,13 @@ export async function nominatimGeocode(
   const freeText = [cleanStreet, address.city, address.state, address.zipCode]
     .filter(Boolean)
     .join(', ')
-  const freeParams = new URLSearchParams({ q: freeText, format: 'json', limit: '1' })
+  // countrycodes keeps the free-text pass inside the record's country
+  const freeParams = new URLSearchParams({
+    q: freeText,
+    countrycodes: country.toLowerCase(),
+    format: 'json',
+    limit: '1',
+  })
   const freeResult = await fetchNominatim(freeParams, userAgent)
   if (freeResult) return freeResult
 
@@ -198,4 +236,68 @@ export async function nominatimGeocode(
 
   // Pass 4: Photon (komoot) — different OSM index, strong Canadian & international coverage
   return fetchPhoton(address)
+}
+
+/**
+ * Reverse-geocode a pin to its country + state/province (Nominatim /reverse).
+ * `ok: false` means the lookup itself failed (network/HTTP) — callers must not
+ * block a save on that.
+ */
+export async function reverseGeocodeRegion(
+  coords: Coords,
+  userAgent: string,
+): Promise<LookupResult<ReverseRegion>> {
+  try {
+    await nominatimThrottle()
+    const params = new URLSearchParams({
+      lat: String(coords.latitude),
+      lon: String(coords.longitude),
+      format: 'json',
+      zoom: '10',
+      addressdetails: '1',
+    })
+    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?${params.toString()}`, {
+      headers: { 'User-Agent': userAgent, Accept: 'application/json' },
+    })
+    if (!res.ok) return { ok: false }
+    const data = (await res.json()) as { address?: Record<string, string | undefined> }
+    return { ok: true, value: parseNominatimReverse(data.address) }
+  } catch {
+    return { ok: false }
+  }
+}
+
+/**
+ * Centroid of a ZIP / postal code inside one country (Nominatim structured
+ * postalcode search). US ZIP+4 is trimmed to the 5-digit ZIP.
+ */
+export async function postalCodeCentroid(
+  zipCode: string,
+  country: string | undefined,
+  userAgent: string,
+): Promise<LookupResult<Coords>> {
+  const cc = toCountryCode(country)
+  const postal = cc === 'US' ? zipCode.slice(0, 5) : zipCode
+  try {
+    await nominatimThrottle()
+    const params = new URLSearchParams({
+      postalcode: postal,
+      countrycodes: cc.toLowerCase(),
+      format: 'json',
+      limit: '1',
+    })
+    const res = await fetch(`https://nominatim.openstreetmap.org/search?${params.toString()}`, {
+      headers: { 'User-Agent': userAgent, Accept: 'application/json' },
+    })
+    if (!res.ok) return { ok: false }
+    const results = (await res.json()) as NominatimResult[]
+    const first = results[0]
+    if (!first) return { ok: true, value: null }
+    const lat = parseFloat(first.lat)
+    const lng = parseFloat(first.lon)
+    if (isNaN(lat) || isNaN(lng)) return { ok: true, value: null }
+    return { ok: true, value: { latitude: lat, longitude: lng } }
+  } catch {
+    return { ok: false }
+  }
 }

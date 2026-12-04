@@ -10668,6 +10668,14 @@ export interface Dealer {
    */
   isActive?: boolean | null;
   /**
+   * Online retailers need only a website URL. They show a "Shop Online" link instead of a city and phone, stay off the map, and are left out of Near Me results. Showrooms need street, city, state, ZIP, phone and a map pin.
+   */
+  listingType?: ('showroom' | 'online') | null;
+  /**
+   * Filled automatically on save: possible duplicates, older data problems, and pin checks that could not run. Fix what you can — these do not block saving.
+   */
+  dataWarnings?: string | null;
+  /**
    * Feature this dealer prominently in search results
    */
   isFeatured?: boolean | null;
@@ -10681,7 +10689,7 @@ export interface Dealer {
   dbaName?: string | null;
   contactInfo?: {
     /**
-     * Primary phone number (e.g., "636-265-2866" or "(636) 265-2866")
+     * 10-digit phone, saved as 555-555-5555 (an "ext. 12" suffix is kept). Required for showrooms.
      */
     phone?: string | null;
     /**
@@ -10689,7 +10697,7 @@ export interface Dealer {
      */
     email?: string | null;
     /**
-     * Dealer website URL (include https://)
+     * Dealer website URL (include https://). Required for online retailers — use the Kawai product page shoppers should land on.
      */
     website?: string | null;
     /**
@@ -10714,15 +10722,15 @@ export interface Dealer {
      */
     city?: string | null;
     /**
-     * State or region (2-letter abbreviation preferred: MO, CA, NY)
+     * 2-letter state or province code (MO, CA, BC, ON). Full names are converted automatically, and the country is set from it.
      */
     state?: string | null;
     /**
-     * ZIP or postal code
+     * US: 5-digit ZIP or ZIP+4 (keep leading zeros). Canada: A1A 1A1.
      */
     zipCode?: string | null;
     /**
-     * Country (defaults to USA)
+     * Set automatically from the state/province code (USA or Canada).
      */
     country?: string | null;
   };
@@ -10738,6 +10746,10 @@ export interface Dealer {
      * Auto-filled from the address above. Override only if the geocoded pin is inaccurate.
      */
     longitude?: number | null;
+    /**
+     * Tick only after confirming the pin on a map. It lets the pin save even if it is outside the state or more than 25 miles from the ZIP (e.g. a new ZIP the geocoder does not know). Cleared automatically when the address is re-geocoded.
+     */
+    pinVerified?: boolean | null;
   };
   /**
    * Dealer, branch location, or piano technician — controls display in finder
@@ -13544,6 +13556,8 @@ export interface DealersSelect<T extends boolean = true> {
   dealerName?: T;
   slug?: T;
   isActive?: T;
+  listingType?: T;
+  dataWarnings?: T;
   isFeatured?: T;
   dealerIdentification?: T;
   dbaName?: T;
@@ -13570,6 +13584,7 @@ export interface DealersSelect<T extends boolean = true> {
     | {
         latitude?: T;
         longitude?: T;
+        pinVerified?: T;
       };
   dealerType?: T;
   ecommerceDealer?: T;

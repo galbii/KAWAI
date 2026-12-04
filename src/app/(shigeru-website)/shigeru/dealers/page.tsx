@@ -37,6 +37,8 @@ const getShigeruDealers = unstable_cache(
         and: [
           { isActive: { equals: true } },
           { shigeruKawaiDealer: { equals: true } },
+          // The Shigeru page is a showroom map/list; online retailers aren't on it
+          { listingType: { not_equals: 'online' } },
         ],
       },
       select: {

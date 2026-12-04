@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import type { Dealer } from '@/payload-types'
 import { cn } from '@/lib/utils'
+import { isOnlineListing } from '@/lib/dealers/listing-type'
 
 interface DealerStickyNavProps {
   dealer: Dealer
@@ -28,8 +29,11 @@ export function DealerStickyNav({ dealer }: DealerStickyNavProps) {
 
   const hasPhone = Boolean(dealer.contactInfo?.phone?.trim())
   const hasWebsite = Boolean(dealer.contactInfo?.website?.trim())
+  // Online retailers have no showroom to get directions to
   const hasCoords =
-    dealer.coordinates?.latitude != null && dealer.coordinates?.longitude != null
+    !isOnlineListing(dealer) &&
+    dealer.coordinates?.latitude != null &&
+    dealer.coordinates?.longitude != null
 
   if (!hasPhone && !hasWebsite && !hasCoords) return null
 

@@ -1,4 +1,5 @@
 import type { Dealer } from '@/payload-types'
+import { isOnlineListing } from '@/lib/dealers/listing-type'
 
 interface DealerInfoProps {
   dealer: Dealer
@@ -19,7 +20,9 @@ export function DealerInfo({ dealer }: DealerInfoProps) {
 
   const description =
     dealer.description?.trim() ||
-    `${dealer.dealerName} is an authorized Kawai piano dealer located in ${location || 'your area'}. We offer expert consultation, a wide selection of ${selection}, and dedicated professional service.`
+    (isOnlineListing(dealer)
+      ? `${dealer.dealerName} is an authorized online retailer of ${selection}.`
+      : `${dealer.dealerName} is an authorized Kawai piano dealer located in ${location || 'your area'}. We offer expert consultation, a wide selection of ${selection}, and dedicated professional service.`)
 
   const yearsInBusiness =
     dealer.yearEstablished && dealer.yearEstablished > 0

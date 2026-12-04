@@ -12,7 +12,8 @@ import type { CountryFilter } from './DealerCountryFilter'
 import { cn } from '@/lib/utils'
 import { calculateDistance } from '@/lib/utils/dealer-search'
 import { classifyDealerCountry } from '@/lib/utils/dealer-country'
-import { MapPin, SlidersHorizontal, Map, List, Piano, Briefcase, Star, X, ArrowRight } from 'lucide-react'
+import { isOnlineListing } from '@/lib/dealers/listing-type'
+import { MapPin, SlidersHorizontal, Map, List, Piano, Briefcase, Star, X, ArrowRight, Globe, ExternalLink } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
 
@@ -21,7 +22,7 @@ interface Props {
   site?: 'us' | 'cad'
 }
 
-type DealerTypeFilter = 'all' | 'shigeru' | 'acoustic' | 'digital'
+type DealerTypeFilter = 'all' | 'shigeru' | 'acoustic' | 'digital' | 'online'
 type ViewMode = 'map' | 'list'
 
 export function DealerFinderMobile({ dealers, site = 'us' }: Props) {
@@ -56,8 +57,9 @@ export function DealerFinderMobile({ dealers, site = 'us' }: Props) {
 
   // Calculate dealer type counts
   const dealerCounts = useMemo(() => {
-    const counts = { all: dealers.length, shigeru: 0, acoustic: 0, digital: 0 }
+    const counts = { all: dealers.length, shigeru: 0, acoustic: 0, digital: 0, online: 0 }
     dealers.forEach(dealer => {
+      if (isOnlineListing(dealer)) counts.online++
       if (dealer.shigeruKawaiDealer) counts.shigeru++
       if (dealer.acousticPianoDealer) counts.acoustic++
       if (dealer.digitalPianoDealer) counts.digital++
@@ -77,6 +79,17 @@ export function DealerFinderMobile({ dealers, site = 'us' }: Props) {
 
   // Filter and sort dealers
   const filteredDealers: DealerWithDistance[] = useMemo(() => {
+    // Online retailers get their own tab: no distance, unaffected by a location search
+    if (dealerTypeFilter === 'online') {
+      return dealers
+        .filter(dealer => isOnlineListing(dealer))
+        .filter(dealer =>
+          countryFilter === 'all' || classifyDealerCountry(dealer.address?.country) === countryFilter,
+        )
+        .map(({ distance: _distance, ...dealer }) => ({ ...dealer }) as DealerWithDistance)
+        .sort((a, b) => (a.dealerName || '').localeCompare(b.dealerName || ''))
+    }
+
     let result = searchResults.length > 0
       ? searchResults.map(dealer => ({ ...dealer }))
       : dealers.map(dealer => ({ ...dealer }))
@@ -107,6 +120,8 @@ export function DealerFinderMobile({ dealers, site = 'us' }: Props) {
     }
 
     if (searchLocation) {
+      // Near Me / location results are showrooms only
+      result = result.filter(dealer => !isOnlineListing(dealer))
       result = result.map(dealer => {
         if (!dealer.coordinates?.latitude || !dealer.coordinates?.longitude) return dealer
         return {
@@ -205,7 +220,8 @@ export function DealerFinderMobile({ dealers, site = 'us' }: Props) {
               { value: 'digital' as const, label: 'Digital Piano', count: dealerCounts.digital },
               { value: 'acoustic' as const, label: 'Acoustic Piano', count: dealerCounts.acoustic },
               { value: 'shigeru' as const, label: 'Shigeru Kawai', count: dealerCounts.shigeru },
-            ].map((option) => {
+              { value: 'online' as const, label: 'Online Retailers', count: dealerCounts.online },
+            ].filter(option => option.value !== 'online' || option.count > 0).map((option) => {
               const isSelected = dealerTypeFilter === option.value
               return (
                 <button
@@ -446,7 +462,7 @@ export function DealerFinderMobile({ dealers, site = 'us' }: Props) {
               </div>
 
               <div className="p-6 space-y-6">
-                {selectedDealerData.address && (
+                {!isOnlineListing(selectedDealerData) && selectedDealerData.address && (
                   <div>
                     <h4 className="text-xs font-semibold text-kawai-muted uppercase tracking-wide mb-2">
                       Address
@@ -463,7 +479,19 @@ export function DealerFinderMobile({ dealers, site = 'us' }: Props) {
                     Contact
                   </h4>
                   <div className="space-y-3">
-                    {selectedDealerData.contactInfo?.phone && (
+                    {isOnlineListing(selectedDealerData) && selectedDealerData.contactInfo?.website && (
+                      <a
+                        href={selectedDealerData.contactInfo.website}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Shop Online at ${selectedDealerData.dealerName} (opens in a new tab)`}
+                        className="flex items-center justify-center gap-2 w-full px-6 py-3 bg-kawai-red text-white rounded-xl font-medium text-sm active:scale-95 transition-transform"
+                      >
+                        <ExternalLink className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+                        <span>Shop Online</span>
+                      </a>
+                    )}
+                    {!isOnlineListing(selectedDealerData) && selectedDealerData.contactInfo?.phone && (
                       <a
                         href={`tel:${selectedDealerData.contactInfo.phone}`}
                         className="flex items-center justify-center gap-2 w-full px-6 py-3 bg-kawai-red text-white rounded-xl font-medium text-sm active:scale-95 transition-transform"
@@ -471,7 +499,7 @@ export function DealerFinderMobile({ dealers, site = 'us' }: Props) {
                         <span>Call {selectedDealerData.contactInfo.phone}</span>
                       </a>
                     )}
-                    {selectedDealerData.address && (
+                    {!isOnlineListing(selectedDealerData) && selectedDealerData.address && (
                       <a
                         href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
                           `${selectedDealerData.address.street}, ${selectedDealerData.address.city}, ${selectedDealerData.address.state} ${selectedDealerData.address.zipCode}`
@@ -524,6 +552,9 @@ interface MobileDealerCardProps {
 }
 
 function MobileDealerCard({ dealer, isSelected, onSelect }: MobileDealerCardProps) {
+  const isOnline = isOnlineListing(dealer)
+  const website = dealer.contactInfo?.website?.trim() || null
+  const location = [dealer.address?.city, dealer.address?.state].filter(Boolean).join(', ')
   const hasShigeru = dealer.shigeruKawaiDealer === true
   const hasAcoustic = dealer.acousticPianoDealer === true
   const hasDigital = dealer.digitalPianoDealer === true
@@ -573,11 +604,32 @@ function MobileDealerCard({ dealer, isSelected, onSelect }: MobileDealerCardProp
               </Link>
             </div>
           )}
-          {dealer.address && (
-            <div className="flex items-center gap-1.5 text-xs text-kawai-muted">
-              <MapPin className="w-3.5 h-3.5 text-kawai-charcoal/35 flex-shrink-0" strokeWidth={2} />
-              <span>{dealer.address.city}, {dealer.address.state}</span>
+          {isOnline ? (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-kawai-muted">
+              <span className="inline-flex items-center gap-1.5">
+                <Globe className="w-3.5 h-3.5 text-kawai-charcoal/50 flex-shrink-0" strokeWidth={2} aria-hidden="true" />
+                Online retailer
+              </span>
+              {website && (
+                <a
+                  href={website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Shop Online at ${dealer.dealerName} (opens in a new tab)`}
+                  className="inline-flex items-center gap-1 py-1 -my-1 font-semibold text-kawai-red-700 hover:underline"
+                >
+                  Shop Online
+                  <ExternalLink className="w-3 h-3" strokeWidth={2} aria-hidden="true" />
+                </a>
+              )}
             </div>
+          ) : (
+            location && (
+              <div className="flex items-center gap-1.5 text-xs text-kawai-muted">
+                <MapPin className="w-3.5 h-3.5 text-kawai-charcoal/35 flex-shrink-0" strokeWidth={2} />
+                <span>{location}</span>
+              </div>
+            )
           )}
         </div>
 

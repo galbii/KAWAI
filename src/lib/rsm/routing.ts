@@ -18,6 +18,7 @@ import { getPayloadClient } from '@/lib/payload/queries'
 import { calculateDistance } from '@/lib/utils/dealer-search'
 import { classifyDealerCountry, type DealerRegion } from '@/lib/utils/dealer-country'
 import type { Dealer } from '@/payload-types'
+import { isOnlineListing } from '@/lib/dealers/listing-type'
 import {
   findNearestStorefront,
   nearestIndependentDealerMiles,
@@ -53,6 +54,7 @@ export const getDealersForRsmRouting = unstable_cache(
           rsmEmail: true,
           region: true,
           ecommerceDealer: true,
+          listingType: true,
           dealerType: true,
           shigeruKawaiDealer: true,
           acousticPianoDealer: true,
@@ -148,7 +150,7 @@ export interface RsmMatch {
 /**
  * All RSM-routable dealers sorted nearest-first.
  * Excludes ungeocoded dealers (the 0,0 fallback would place them off the coast
- * of Africa), e-commerce accounts, technicians, and dealers in the wrong country.
+ * of Africa), e-commerce accounts, online-only retailers, technicians, and dealers in the wrong country.
  */
 export function rankRsmCandidates(
   dealers: Dealer[],
@@ -163,6 +165,7 @@ export function rankRsmCandidates(
         return false
       }
       if (d.ecommerceDealer) return false
+      if (isOnlineListing(d)) return false
       if (d.dealerType !== 'dealer' && d.dealerType !== 'branch') return false
       return classifyDealerCountry(d.address?.country) === leadCountry
     })
