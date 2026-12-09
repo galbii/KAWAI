@@ -47,12 +47,9 @@ describe('Factory Direct, Factory Fresh band (kawai-store-factory-fresh)', () =>
     expect(home).not.toContain('<SaleAnnouncement')
     expect(band).toBeGreaterThan(h1)
     expect(carousel).toBeGreaterThan(band)
-    // Nothing renders between the sr-only h1 and the band (comments only),
-    // except the dated, Dallas-only "A Very Kawai Christmas" event banner
-    // (kawai-dallas-xmas-concert-banner, Chance, Dec 9, 2026: "at the top"),
-    // which renders nothing after Dec 22, 2026.
+    // Nothing renders between the sr-only h1 and the band (comments only).
     const between = home.slice(home.indexOf('</h1>', h1) + 5, band).replace(/\{\/\*[\s\S]*?\*\/\}/g, '').trim()
-    expect(between).toBe('<DallasChristmasConcertBanner storeslug={storeslug} />')
+    expect(between).toBe('')
     // Still exactly one h1 on the page (the sr-only showroom name).
     expect(home.match(/<h1[\s>]/g)?.length).toBe(1)
   })

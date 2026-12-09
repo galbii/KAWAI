@@ -300,11 +300,6 @@ async function StorefrontContent({ storeslug }: { storeslug: string }) {
             showroom name as the single top-level heading for assistive tech. */}
         <h1 className="sr-only">{rawStorefrontData?.locationName ?? 'Kawai Showroom'}</h1>
 
-        {/* kawai-dallas-xmas-concert-banner (Chance, Dec 9, 2026): "A Very
-            Kawai Christmas" flyer + Get Tickets (Eventbrite, new tab) at the
-            very top. Dallas only; renders nothing after Dec 22, 2026. */}
-        <DallasChristmasConcertBanner storeslug={storeslug} />
-
         {/* kawai-store-factory-fresh fix 1 (Chance, Dec 2, 2026): the black
             "Factory demand immediate clearance / 0% financing on every product"
             strip is removed from the store homepage only; it stays on the
@@ -315,6 +310,12 @@ async function StorefrontContent({ storeslug }: { storeslug: string }) {
             (not holiday-gated), on the four KPG stores only; renders nothing
             for other storefronts. A <p>, so the page keeps its one h1. */}
         <FactoryFreshBand storeslug={storeslug} />
+
+        {/* kawai-dallas-xmas-concert-banner (Chance, Dec 9, 2026): "A Very
+            Kawai Christmas" flyer + Get Tickets (Eventbrite, new tab), after
+            FactoryFreshBand and above the NewsCarousel hero. Dallas only;
+            renders nothing after the event ends (Dec 22, 2026, 8:00 PM CT). */}
+        <DallasChristmasConcertBanner storeslug={storeslug} />
 
         {/* News Carousel Section */}
         <NewsCarousel {...(storefrontData?.newsCarouselSection && { data: storefrontData.newsCarouselSection })} />

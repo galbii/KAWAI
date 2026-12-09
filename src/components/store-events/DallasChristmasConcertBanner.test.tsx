@@ -21,25 +21,34 @@ describe('Dallas Christmas concert banner: where', () => {
     }
   })
 
-  it('is mounted at the top of the store page, above the Factory Fresh band', () => {
+  it('is mounted after the Factory Fresh band, above the NewsCarousel hero', () => {
     const page = readFileSync('src/app/(frontend)/store/[storeslug]/page.tsx', 'utf8')
     const banner = page.indexOf('<DallasChristmasConcertBanner storeslug={storeslug} />')
-    expect(banner).toBeGreaterThan(page.indexOf('<h1 className="sr-only">'))
-    expect(banner).toBeLessThan(page.indexOf('<FactoryFreshBand'))
+    const band = page.indexOf('<FactoryFreshBand storeslug={storeslug} />')
+    const carousel = page.indexOf('<NewsCarousel')
+    expect(band).toBeGreaterThan(-1)
+    expect(banner).toBeGreaterThan(band)
+    expect(banner).toBeLessThan(carousel)
+    // Nothing else renders between the band and the banner, or the banner and the hero.
+    const strip = (s: string) => s.replace(/\{\/\*[\s\S]*?\*\/\}/g, '').trim()
+    expect(strip(page.slice(band + '<FactoryFreshBand storeslug={storeslug} />'.length, banner))).toBe('')
+    expect(strip(page.slice(banner + '<DallasChristmasConcertBanner storeslug={storeslug} />'.length, carousel))).toBe('')
   })
 })
 
 describe('Dallas Christmas concert banner: when', () => {
-  it('ends at the end of December 22, 2026, Central time', () => {
-    expect(CONCERT_BANNER_END).toBe('2026-12-23T00:00:00-06:00')
-    expect(showsChristmasConcert('dallas', new Date('2026-12-22T20:00:00-06:00'))).toBe(true)
-    expect(showsChristmasConcert('dallas', new Date('2026-12-22T23:59:59-06:00'))).toBe(true)
-    expect(showsChristmasConcert('dallas', new Date('2026-12-23T00:00:00-06:00'))).toBe(false)
+  it('ends when the event ends: December 22, 2026, 8:00 PM Central', () => {
+    expect(CONCERT_BANNER_END).toBe('2026-12-22T20:00:00-06:00')
+    expect(new Date(CONCERT_BANNER_END).toISOString()).toBe('2026-12-23T02:00:00.000Z')
+    expect(showsChristmasConcert('dallas', new Date('2026-12-22T18:00:00-06:00'))).toBe(true)
+    expect(showsChristmasConcert('dallas', new Date('2026-12-22T19:59:59-06:00'))).toBe(true)
+    expect(showsChristmasConcert('dallas', new Date('2026-12-23T02:00:00Z'))).toBe(false)
+    expect(showsChristmasConcert('dallas', new Date('2026-12-22T23:59:59-06:00'))).toBe(false)
     expect(showsChristmasConcert('dallas', new Date('2027-01-01T00:00:00-06:00'))).toBe(false)
   })
 
   it('renders nothing after the event', () => {
-    expect(render('dallas', new Date('2026-12-23T00:00:01-06:00'))).toBe('')
+    expect(render('dallas', new Date('2026-12-22T20:00:01-06:00'))).toBe('')
   })
 })
 

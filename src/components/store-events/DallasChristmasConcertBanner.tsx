@@ -28,11 +28,11 @@ export const CONCERT_FLYER = {
 } as const
 
 /**
- * Hidden from the end of December 22, 2026 in the store's own time zone
- * (Plano, TX: Central, UTC-6 in December). The store page is ISR'd hourly, so
- * the banner can linger at most one stale window past this.
+ * Hidden once the event ends: December 22, 2026, 8:00 PM Central (Plano, TX;
+ * UTC-6 in December) = 2026-12-23T02:00:00Z. The store page is ISR'd hourly,
+ * so the banner can linger at most one stale window past this.
  */
-export const CONCERT_BANNER_END = '2026-12-23T00:00:00-06:00'
+export const CONCERT_BANNER_END = '2026-12-22T20:00:00-06:00'
 
 export function showsChristmasConcert(storeslug: string, now: Date = new Date()): boolean {
   if (storeslug.trim().toLowerCase() !== CONCERT_STORE) return false
