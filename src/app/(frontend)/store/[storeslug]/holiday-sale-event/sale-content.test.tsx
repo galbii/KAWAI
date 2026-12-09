@@ -35,6 +35,7 @@ import {
   SALE_EVENT,
   STORE_CTA_LEAD_IN,
   TAGLINE,
+  VISIT_LABEL,
 } from './_content'
 import { holidayFinancing } from './financing'
 import { HOLIDAY_STORES } from './store-inbox'
@@ -329,8 +330,20 @@ describe('store holiday-sale-event v2: the lead form is the national enquiry, re
     expect(dallas.shopifyTags).toEqual([...leadCampaign.shopifyTags, 'holiday-2026-lead'])
     expect(dallas.fields).toBe(leadCampaign.fields)
     expect(dallas.copy.consent).toBe(leadCampaign.copy.consent)
-    expect(dallas.copy.headline).toBe(leadCampaign.copy.headline)
-    expect(dallas.copy.submitLabel).toBe(leadCampaign.copy.submitLabel)
+  })
+
+  it('asks for a visit, not pricing and inventory (kawai-holiday-sale-visit-modal v2, Dec 9, 2026)', () => {
+    expect(dallas.copy.headline).toBe('Schedule a visit')
+    expect(dallas.copy.submitLabel).toBe('Request a Visit')
+    expect(dallas.copy.successTitle).toBe('Visit request received.')
+    for (const words of [dallas.copy.headline, dallas.copy.body, dallas.copy.submitLabel, dallas.copy.successTitle, dallas.copy.successBody]) {
+      expect(words).toMatch(/visit/i)
+      expect(words).not.toMatch(/pricing|inventory|\d+(\.\d+)?%/i)
+    }
+    // Same words on every store page, and the national dialog is untouched.
+    expect(stl.copy).toEqual(dallas.copy)
+    expect(leadCampaign.copy.headline).toBe('Contact a dealer near you')
+    expect(leadCampaign.copy.submitLabel).toBe('Submit')
   })
 
   it('scopes only the analytics label to the store, keeping the national prefix', () => {
@@ -339,8 +352,9 @@ describe('store holiday-sale-event v2: the lead form is the national enquiry, re
     expect(stl.formName.startsWith(leadCampaign.formName)).toBe(true)
   })
 
-  it('labels the opener Request Inventory and leaves the national config alone', () => {
-    expect(dallas.copy.openLabel).toBe('Request Inventory')
+  it('labels the opener Schedule a Visit (was Request Inventory) and leaves the national config alone', () => {
+    expect(dallas.copy.openLabel).toBe('Schedule a Visit')
+    expect(dallas.copy.openLabel).toBe(VISIT_LABEL)
     expect(leadCampaign.copy.openLabel).toBe(CTA_LABEL)
     expect(leadCampaign.formName).toBe('fall_financing_enquiry')
   })
@@ -752,5 +766,66 @@ describe('kawai-store-clearance-banner fix 4: no Request Inventory on the store 
     const v1 = await import('@/app/(frontend)/store/[storeslug]/holiday-sale-eventv1/_content')
     expect(JSON.stringify(national)).toContain('Request Inventory')
     expect(v1.fallFinancingSale.cta.requestLabel).toBe('Request Inventory')
+  })
+})
+
+describe('kawai-holiday-sale-visit-modal v2: Schedule a Visit opens the lead form in the close (Chance, Dec 9, 2026)', () => {
+  // Every store record carries a Calendly URL, which used to render as the
+  // close's Schedule Visit link.
+  const CALENDLY = 'https://calendly.com/kawai-store/visit'
+  const storeFor = (slug: keyof typeof HOLIDAY_STOREFRONT_FIXTURES) =>
+    saleStoreFor(toSaleStore({ ...(HOLIDAY_STOREFRONT_FIXTURES[slug] as object), calendlyUrl: CALENDLY }, slug))
+  const renderPage = (store: ReturnType<typeof toSaleStore>, content = sale) =>
+    renderToStaticMarkup(
+      <LeadCampaignProvider config={storeLeadCampaign(store.slug)}>
+        <SaleTemplate content={content} store={store} />
+      </LeadCampaignProvider>,
+    )
+  const closeOf = (html: string) => html.slice(html.indexOf('aria-labelledby="sale-close"'))
+
+  for (const slug of ['denver', 'houston', 'dallas', 'st-louis'] as const) {
+    it(`${slug}: no Schedule Visit link and no calendly.com link; one Schedule a Visit button in the close`, () => {
+      const store = storeFor(slug)
+      expect(store.schedule?.href).toBe(CALENDLY)
+      const html = renderPage(store)
+      expect(html).not.toContain('calendly.com')
+      expect(html).not.toContain('data-cta="schedule-visit"')
+      expect(html).not.toMatch(/>Schedule Visit</)
+      // One button, in the close only (not the hero, location band, offers or phone bar).
+      expect(html.match(/data-cta="schedule-a-visit"/g)).toHaveLength(1)
+      expect(closeOf(html)).toMatch(/<button type="button" aria-haspopup="dialog" data-cta="schedule-a-visit" data-cta-placement="close"/)
+      expect(closeOf(html)).toContain('Schedule a Visit')
+      // Call Now stays; Request Inventory stays off.
+      expect(closeOf(html)).toContain('data-cta="call-now" data-cta-placement="close"')
+      expect(html).not.toContain('data-cta="request-inventory"')
+      expect(html).not.toMatch(/Request Inventory/i)
+    })
+  }
+
+  it('the button opens the page lead dialog (useLeadCampaign), no second form or provider', () => {
+    const templateDir = new URL('../../../../../components/sale-template/', import.meta.url)
+    const ctas = readFileSync(new URL('SaleCtas.tsx', templateDir), 'utf8')
+    const button = ctas.slice(ctas.indexOf('export function SaleVisitButton'), ctas.indexOf('export function SaleLinkButton'))
+    expect(button).toMatch(/const \{ open \} = useLeadCampaign\(\)/)
+    expect(button).toMatch(/onClick=\{open\}/)
+    for (const f of ['SaleClose.tsx', 'SaleCloseCinematic.tsx']) {
+      const src = readFileSync(new URL(f, templateDir), 'utf8')
+      expect(src).toMatch(/cta\.visitLabel \?[\s\S]*<SaleVisitButton/)
+      expect(src).not.toMatch(/LeadCampaignProvider|StoreLeadProvider/)
+    }
+    expect(sale.cta.visitLabel).toBe(VISIT_LABEL)
+    expect(VISIT_LABEL).toBe('Schedule a Visit')
+  })
+
+  it('the national page and the frozen v1 backup do not set it: their close is unchanged', async () => {
+    const national = await import('@/app/(frontend)/holiday-sale-event/_content')
+    const v1 = await import('@/app/(frontend)/store/[storeslug]/holiday-sale-eventv1/_content')
+    expect(JSON.stringify(national)).not.toContain('visitLabel')
+    expect(v1.fallFinancingSale.cta.visitLabel).toBeUndefined()
+    // The v1 backup still renders the store's own Schedule Visit link.
+    const html = renderPage(storeFor('dallas'), v1.fallFinancingSale)
+    expect(html).toContain('data-cta="schedule-visit"')
+    expect(html).toContain(CALENDLY)
+    expect(html).not.toContain('data-cta="schedule-a-visit"')
   })
 })

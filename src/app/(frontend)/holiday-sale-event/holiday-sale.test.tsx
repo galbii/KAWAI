@@ -450,7 +450,7 @@ describe('cinematic full-bleed photo close (kawai-holiday-close-redesign v1)', (
     }
   })
 
-  it('store content still renders the old close: red band, white field, Schedule Visit and phone', async () => {
+  it('store content still renders the old close: red band, white field, the visit action and phone', async () => {
     const live = await import('@/app/(frontend)/store/[storeslug]/holiday-sale-event/_content')
     const v1 = await import('@/app/(frontend)/store/[storeslug]/holiday-sale-eventv1/_content')
     for (const content of [live.fallFinancingSale, v1.fallFinancingSale]) {
@@ -460,7 +460,15 @@ describe('cinematic full-bleed photo close (kawai-holiday-close-redesign v1)', (
       expect(close).toContain('bg-white px-5 pb-20')
       expect(close).toMatch(/<h2[^>]*id="sale-close"/)
       expect(close).toContain('id="sale-cta-close"')
-      expect(close).toContain('data-cta="schedule-visit"')
+      // kawai-holiday-sale-visit-modal v2 (Dec 9, 2026): the live store page's
+      // Schedule Visit link became the lead-form "Schedule a Visit" button; the
+      // frozen v1 backup keeps its link.
+      if (content === live.fallFinancingSale) {
+        expect(close).toContain('data-cta="schedule-a-visit"')
+        expect(close).not.toContain('data-cta="schedule-visit"')
+      } else {
+        expect(close).toContain('data-cta="schedule-visit"')
+      }
       expect(close).toContain('href="tel:9723792200"')
       expect(text(close)).toContain('Kawai Dallas · (972) 379-2200')
       expect(close).toContain('kawai-logo-new-red.png')

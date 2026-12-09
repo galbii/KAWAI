@@ -110,7 +110,9 @@ describe('holiday store inbox: slug → address, server-side only', () => {
     const { msg } = resendSends[0]!
     expect(msg.subject).toBe('New Kawai lead — Ada Lead')
     expect(String(msg.html)).toContain('https://kawaius.com/images/logos/kawai-logo-red-3x.png')
-    expect(String(msg.html)).toContain('Someone chose your showroom')
+    // kawai-holiday-sale-visit-modal v2 (Dec 9, 2026): visit wording.
+    expect(String(msg.html)).toContain('A customer wants to visit')
+    expect(String(msg.text)).toContain('asked to schedule a visit to your showroom')
     for (const part of [String(msg.html), String(msg.text)]) {
       expect(part).toContain('Kawai Dallas')
       expect(part).toContain('601 W Plano Pkwy Ste 153, Plano, TX 75075')
@@ -135,8 +137,10 @@ describe('holiday confirmation to the person who submitted', () => {
     expect(c.to).toBe(LEAD.email)
     expect(c.replyTo).toBe('dallas@kawaius.com')
     expect(c.liveSendEnabled).toBe(true)
-    expect(c.subject).toBe('Thanks — the Kawai Dallas team will be in touch')
-    expect(String(c.body)).toContain('The Kawai Dallas team will be in touch')
+    expect(c.subject).toBe('Thanks — the Kawai Dallas team will be in touch about your visit')
+    expect(String(c.body)).toContain('Thanks for asking to visit the Kawai Dallas showroom')
+    expect(String(c.body)).toContain('The team will be in touch soon to set up a time for your visit.')
+    expect(String(c.body)).not.toMatch(/pricing|inventory/i)
     expect(String(c.body)).toContain('The holiday offers run through December 31, 2026.')
     expect(c.location).toMatchObject({
       storeName: 'Dallas',

@@ -8,10 +8,12 @@
  * sends; the preview script (`scripts/preview-holiday-emails.ts`) renders the
  * same builders to files without sending anything.
  *
- * Words are today's: the confirmation copy and subject from
- * `holidayConfirmationCopy`, the store subject from `buildDealerEmailSubject`,
- * the store body from `buildDealerEmailHtml` ("chosen" wording). No rates or
- * financing terms appear in either email.
+ * Words: the confirmation copy and subject from `holidayConfirmationCopy`,
+ * the store subject from `buildDealerEmailSubject` (unchanged, so store inbox
+ * filters on "New Kawai lead" keep matching). Since
+ * kawai-holiday-sale-visit-modal v2 (Dec 9, 2026) both bodies use visit
+ * wording: the form is reached from the close's "Schedule a Visit". No rates
+ * or financing terms appear in either email.
  */
 import {
   callout,
@@ -79,13 +81,13 @@ export function buildHolidayConfirmationEmail({
 
   const rendered = renderBrandedEmail({
     subject,
-    preheader: `The ${contact.name} team will be in touch soon with pricing and inventory.`,
+    preheader: `The ${contact.name} team will be in touch soon to set up your visit.`,
     eyebrow: contact.name,
     title: copy.campaignTitle,
     contentHtml,
     contentText,
     store: contact,
-    finePrint: `You're receiving this because you asked the ${contact.name} showroom about the ${copy.campaignTitle} on kawaius.com.`,
+    finePrint: `You're receiving this because you asked to visit the ${contact.name} showroom from the ${copy.campaignTitle} page on kawaius.com.`,
   })
   return { subject, ...rendered }
 }
@@ -119,7 +121,7 @@ export function buildHolidayStoreNotificationEmail({
   const contentHtml = [
     paragraph(`Hello ${escapeHtml(contact.name)},`),
     paragraph(
-      `Good news — a customer looking for a Kawai piano asked to be connected with you. Here's how to reach ${escapeHtml(fullName || 'them')}.`,
+      `Good news — a customer looking for a Kawai piano asked to schedule a visit to your showroom. Here's how to reach ${escapeHtml(fullName || 'them')} to set up a time.`,
     ),
     detailsTable(rows),
     callout(
@@ -130,7 +132,7 @@ export function buildHolidayStoreNotificationEmail({
   const contentText = [
     `Hello ${contact.name},`,
     '',
-    `Good news — a customer looking for a Kawai piano asked to be connected with you. Here's how to reach ${fullName || 'them'}.`,
+    `Good news — a customer looking for a Kawai piano asked to schedule a visit to your showroom. Here's how to reach ${fullName || 'them'} to set up a time.`,
     '',
     detailsText(rows),
     '',
@@ -153,9 +155,9 @@ export function buildHolidayStoreNotificationEmail({
 
   const rendered = renderBrandedEmail({
     subject,
-    preheader: `${fullName || 'A customer'} chose ${contact.name} on the Holiday Sale Event page.`,
+    preheader: `${fullName || 'A customer'} asked to visit ${contact.name} from the Holiday Sale Event page.`,
     eyebrow: 'New Customer Lead',
-    title: 'Someone chose your showroom',
+    title: 'A customer wants to visit',
     contentHtml,
     contentText,
     store: contact,

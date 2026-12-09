@@ -48,6 +48,12 @@ describe('holiday confirmation email (customer)', () => {
       // The body copy reads the same in both parts (HTML escapes the apostrophe).
       expect(email.text).toContain(copy.body)
       expect(email.html).toContain('Get directions')
+      // kawai-holiday-sale-visit-modal v2 (Dec 9, 2026): a visit request, not
+      // a pricing and inventory enquiry, in the subject, body and preheader.
+      expect(email.subject).toBe(`Thanks — the Kawai ${store.name} team will be in touch about your visit`)
+      expect(email.text).toContain(`Thanks for asking to visit the Kawai ${store.name} showroom`)
+      expect(email.html).toContain('will be in touch soon to set up your visit.')
+      for (const out of [email.html, email.text]) expect(out).not.toMatch(/pricing|inventory/i)
     })
   }
 
@@ -88,7 +94,10 @@ describe('holiday store notification email (store inbox)', () => {
       expect(email.subject).toBe('New Kawai lead — Ada Lead')
       expect(email.html).toContain(kawaiLogoUrl())
       for (const out of [email.html, email.text]) {
-        expect(out).toContain('Someone chose your showroom')
+        // kawai-holiday-sale-visit-modal v2 (Dec 9, 2026): visit wording.
+        expect(out).toContain('A customer wants to visit')
+        expect(out).toContain('asked to schedule a visit to your showroom')
+        expect(out).not.toMatch(/pricing|inventory/i)
         expect(out).toContain(`Hello ${contact.name},`)
         expect(out).toContain('ada@example.invalid')
         expect(out).toContain('5555550100')

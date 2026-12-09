@@ -251,6 +251,15 @@ export interface SaleCta {
    * kawai-holiday-cta-availability-note v1, Nov 24, 2026.
    */
   note?: string | undefined
+  /**
+   * Optional label for a close-only button that opens the page's lead dialog
+   * with visit wording, in place of the store's Schedule Visit (Calendly)
+   * link (kawai-holiday-sale-visit-modal v2, Dec 9, 2026). Set, the close
+   * renders this button and never `store.schedule`; it is not added to the
+   * hero, location band, offers or phone bar. Omitted (the national page, the
+   * v1 backup), the close is unchanged.
+   */
+  visitLabel?: string | undefined
 }
 
 /**

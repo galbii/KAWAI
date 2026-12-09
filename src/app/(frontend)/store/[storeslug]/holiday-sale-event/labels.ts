@@ -9,6 +9,13 @@
 export const REQUEST_LABEL = 'Request Inventory'
 
 /**
+ * The store close's visit button, where the Schedule Visit (Calendly) link was
+ * (kawai-holiday-sale-visit-modal v2, Dec 9, 2026; the card's label). It
+ * opens the page's lead form, the store's own lead dialog, with visit wording.
+ */
+export const VISIT_LABEL = 'Schedule a Visit'
+
+/**
  * Added to every holiday-sale-event lead in Shopify, on top of the national
  * tags: the store pages and the national /holiday-sale-event page alike.
  *

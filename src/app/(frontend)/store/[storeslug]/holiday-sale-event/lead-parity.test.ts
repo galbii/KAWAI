@@ -54,7 +54,7 @@ const COMPONENTS = '../../../../../components/'
 
 describe('v6 lead parity: same HubSpot form, fields, source and Shopify tags as /fall-financing', () => {
   for (const slug of STORES) {
-    it(`${slug}: config equals the national leadCampaign except formName and the open label`, () => {
+    it(`${slug}: config equals the national leadCampaign except formName and the visit wording`, () => {
       const store = storeLeadCampaign(slug)
       expect(store.hubspotForm).toEqual(leadCampaign.hubspotForm)
       expect(store.hubspotForm.portalId).toBe('21987263')
@@ -74,7 +74,13 @@ describe('v6 lead parity: same HubSpot form, fields, source and Shopify tags as 
       const { formName: _a, copy: storeCopy, shopifyTags: _t, notifyLead: _n, storeSlug: _s, ...storeRest } = store
       const { formName: _b, copy: natCopy, shopifyTags: _u, ...natRest } = leadCampaign
       expect(storeRest).toEqual(natRest)
-      expect({ ...storeCopy, openLabel: '' }).toEqual({ ...natCopy, openLabel: '' })
+      // kawai-holiday-sale-visit-modal v2 (Dec 9, 2026): the dialog's words are
+      // the visit wording; the consent line and the way out stay national.
+      const VISIT_KEYS = ['eyebrow', 'headline', 'body', 'submitLabel', 'openLabel', 'successTitle', 'successBody'] as const
+      const strip = (c: Record<string, unknown>) =>
+        Object.fromEntries(Object.entries(c).filter(([k]) => !(VISIT_KEYS as readonly string[]).includes(k)))
+      expect(strip(storeCopy)).toEqual(strip(natCopy))
+      expect(storeCopy.consent).toBe(natCopy.consent)
     })
   }
 

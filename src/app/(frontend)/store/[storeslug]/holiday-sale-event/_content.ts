@@ -10,10 +10,10 @@ import { LOCATION_TOKEN } from '@/components/sale-template/store'
 import { OFFER_CHIPS } from '@/lib/fall-promo/tokens'
 import { coda, CTA_LEAD_IN, PROGRAM_END } from '@/app/(frontend)/fall-financing/_components/campaign'
 import { heroSlides } from '@/app/(frontend)/fall-financing/_components/slides'
-import { REQUEST_LABEL } from './labels'
+import { REQUEST_LABEL, VISIT_LABEL } from './labels'
 import { holidayFinancing } from './financing'
 
-export { REQUEST_LABEL }
+export { REQUEST_LABEL, VISIT_LABEL }
 
 /**
  * The store holiday landing page (kawai-holiday-financing-landing, Chance,
@@ -280,6 +280,10 @@ export const fallFinancingSale: SaleContent = {
   // is the one action. The lead form (StoreLeadProvider) stays mounted by
   // page.tsx but nothing opens it. REQUEST_LABEL is still exported for the
   // national page, the v1 backup and the lead plumbing.
-  cta: { leadIn: STORE_CTA_LEAD_IN },
+  // kawai-holiday-sale-visit-modal v2 (Chance, Dec 9, 2026): the close's
+  // Schedule Visit (Calendly) link is removed and "Schedule a Visit" in its
+  // place opens that lead form, with visit wording (lead.ts). Close only:
+  // Request Inventory stays off and Call Now stays.
+  cta: { leadIn: STORE_CTA_LEAD_IN, visitLabel: VISIT_LABEL },
   tagline: TAGLINE,
 }

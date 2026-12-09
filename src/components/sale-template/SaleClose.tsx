@@ -3,7 +3,7 @@ import { PromoReveal } from '@/components/fall-promo'
 import { Lockup } from './Lockup'
 import { Wordmark } from './Wordmark'
 import { SaleCloseCinematic } from './SaleCloseCinematic'
-import { SaleCtaPair } from './SaleCtas'
+import { SaleCtaPair, SaleVisitButton } from './SaleCtas'
 import { fillLocation } from './store'
 import { DISPLAY, SANS } from './tokens'
 import type { SaleCloseContent, SaleCta, SaleStore } from './types'
@@ -21,7 +21,10 @@ import type { SaleCloseContent, SaleCta, SaleStore } from './types'
  *    "Instrumental to Life".
  *
  * Schedule Visit appears only when the store has a real booking target
- * (`toSaleStore`); nothing is invented.
+ * (`toSaleStore`); nothing is invented. When the content sets
+ * `cta.visitLabel` (the store holiday pages since
+ * kawai-holiday-sale-visit-modal v2, Dec 9, 2026), that spot is a button
+ * opening the page's lead dialog instead, and the Calendly link never renders.
  *
  * With `close.image` set (the national page only), the close is the cinematic
  * full-bleed photo close instead (`SaleCloseCinematic`). Without it, the
@@ -86,7 +89,9 @@ export function SaleClose({
 
         <div id={ctaId} data-reveal="pop" className="mt-10 flex flex-col items-center gap-5">
           <SaleCtaPair cta={cta} callLabel={callLabel} store={store} placement="close" size="lg" />
-          {store?.schedule && (
+          {cta.visitLabel ? (
+            <SaleVisitButton label={cta.visitLabel} placement="close" size="lg" className="w-full max-w-sm sm:w-auto" />
+          ) : store?.schedule && (
             <a
               href={store.schedule.href}
               {...(store.schedule.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}

@@ -3,7 +3,7 @@ import { CalendarDaysIcon } from '@heroicons/react/24/solid'
 import { PromoReveal } from '@/components/fall-promo'
 import { Lockup } from './Lockup'
 import { Wordmark } from './Wordmark'
-import { SaleCtaPair } from './SaleCtas'
+import { SaleCtaPair, SaleVisitButton } from './SaleCtas'
 import { fillLocation } from './store'
 import { DISPLAY, SANS } from './tokens'
 import type { SaleCloseContent, SaleCta, SaleImage, SaleStore } from './types'
@@ -35,7 +35,9 @@ import type { SaleCloseContent, SaleCta, SaleImage, SaleStore } from './types'
  *   is 4.8:1 wherever it sits.
  *
  * Schedule Visit and the store phone line render only when a store is passed
- * (no store page sets `close.image` today; this keeps the option safe).
+ * (no store page sets `close.image` today; this keeps the option safe). With
+ * `cta.visitLabel` set, the lead-dialog visit button takes Schedule Visit's
+ * place, as in `SaleClose`.
  *
  * The photo is below the fold, so it loads lazily (no `priority`).
  */
@@ -119,7 +121,9 @@ export function SaleCloseCinematic({
               size="lg"
               tone="dark"
             />
-            {store?.schedule && (
+            {cta.visitLabel ? (
+              <SaleVisitButton label={cta.visitLabel} placement="close" size="lg" className="mt-4" />
+            ) : store?.schedule && (
               <a
                 href={store.schedule.href}
                 {...(store.schedule.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}

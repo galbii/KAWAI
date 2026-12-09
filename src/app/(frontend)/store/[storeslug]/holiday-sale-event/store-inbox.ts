@@ -84,15 +84,19 @@ export function planHolidayLeadEmails({
  * The confirmation's words. No financing figures: a rate in an email is a
  * credit advertisement without its disclosure, so the email names the offers'
  * end date and nothing else about them.
+ *
+ * Visit wording since kawai-holiday-sale-visit-modal v2 (Chance, Dec 9, 2026):
+ * the form is reached from the close's "Schedule a Visit", so the email
+ * confirms a visit request rather than promising pricing and inventory.
  */
 export function holidayConfirmationCopy(store: HolidayStore) {
   return {
     campaignTitle: 'Holiday Sale Event',
     storeName: `Kawai ${store.name}`,
-    subject: `Thanks — the Kawai ${store.name} team will be in touch`,
+    subject: `Thanks — the Kawai ${store.name} team will be in touch about your visit`,
     body:
-      `Thanks for reaching out about the Kawai Holiday Sale Event. The Kawai ${store.name} team ` +
-      `will be in touch soon with pricing and inventory for the pianos you're considering. ` +
+      `Thanks for asking to visit the Kawai ${store.name} showroom during the Kawai Holiday Sale Event. ` +
+      `The team will be in touch soon to set up a time for your visit. ` +
       `The holiday offers run through ${PROGRAM_END}.`,
   }
 }

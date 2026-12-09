@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { ArrowDownIcon, ArrowRightIcon, PhoneIcon } from '@heroicons/react/24/solid'
+import { ArrowDownIcon, ArrowRightIcon, CalendarDaysIcon, PhoneIcon } from '@heroicons/react/24/solid'
 import { useLeadCampaign } from '@/components/campaign-lead'
 import { telHref } from './store'
 import { SANS } from './tokens'
@@ -95,6 +95,40 @@ export function SaleCallButton({
       <PhoneIcon aria-hidden className="h-4 w-4 transition-transform group-hover:-rotate-12" />
       {label}
     </a>
+  )
+}
+
+/**
+ * The close's visit button (kawai-holiday-sale-visit-modal v2, Dec 9, 2026):
+ * it opens the page's own lead dialog (the provider the route wraps the
+ * template in, one form) where the store's Schedule Visit (Calendly) link was.
+ * Black outline, the same look as Call Now beside a red primary.
+ */
+export function SaleVisitButton({
+  label,
+  placement,
+  size = 'md',
+  className = '',
+}: {
+  label: string
+  placement: string
+  size?: Size
+  className?: string
+}) {
+  const { open } = useLeadCampaign()
+  return (
+    <button
+      type="button"
+      onClick={open}
+      aria-haspopup="dialog"
+      data-cta="schedule-a-visit"
+      data-cta-placement={placement}
+      className={`group ${BASE} ${SIZE[size]} border-2 border-kawai-black bg-white text-kawai-black hover:bg-kawai-black hover:text-white focus-visible:outline-kawai-black ${className}`}
+      style={{ fontFamily: SANS }}
+    >
+      <CalendarDaysIcon aria-hidden className="h-5 w-5" />
+      {label}
+    </button>
   )
 }
 
