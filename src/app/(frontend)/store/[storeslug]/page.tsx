@@ -13,6 +13,7 @@ import { SimpleCustomerSignup } from "@/components/forms/SimpleCustomerSignup";
 import { DeadlineDock, BackToSchoolPromo } from "@/components/back-to-school";
 import { HolidaySaleBanner } from "@/components/holiday-sale";
 import { FactoryFreshBand } from "@/components/holiday-sale/FactoryFreshBand";
+import { DallasChristmasConcertBanner } from "@/components/store-events";
 import { getStorefrontBySlugDirect, getHomePageDataDirect } from "@/lib/payload/queries";
 import { LocalBusinessSchema } from "@/components/seo/LocalBusinessSchema";
 import { AdminBarDoc } from '@/components/layout/AdminBarDoc';
@@ -298,6 +299,11 @@ async function StorefrontContent({ storeslug }: { storeslug: string }) {
         {/* Page-level h1 — section components below use h2/h3, so expose the
             showroom name as the single top-level heading for assistive tech. */}
         <h1 className="sr-only">{rawStorefrontData?.locationName ?? 'Kawai Showroom'}</h1>
+
+        {/* kawai-dallas-xmas-concert-banner (Chance, Dec 9, 2026): "A Very
+            Kawai Christmas" flyer + Get Tickets (Eventbrite, new tab) at the
+            very top. Dallas only; renders nothing after Dec 22, 2026. */}
+        <DallasChristmasConcertBanner storeslug={storeslug} />
 
         {/* kawai-store-factory-fresh fix 1 (Chance, Dec 2, 2026): the black
             "Factory demand immediate clearance / 0% financing on every product"
