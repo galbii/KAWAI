@@ -21,18 +21,28 @@ describe('Dallas Christmas concert banner: where', () => {
     }
   })
 
-  it('is mounted after the Factory Fresh band, above the NewsCarousel hero', () => {
+  it('is mounted directly below the NewsCarousel hero, not above it', () => {
     const page = readFileSync('src/app/(frontend)/store/[storeslug]/page.tsx', 'utf8')
-    const banner = page.indexOf('<DallasChristmasConcertBanner storeslug={storeslug} />')
-    const band = page.indexOf('<FactoryFreshBand storeslug={storeslug} />')
+    const bannerTag = '<DallasChristmasConcertBanner storeslug={storeslug} />'
+    const bandTag = '<FactoryFreshBand storeslug={storeslug} />'
+    const banner = page.indexOf(bannerTag)
+    const band = page.indexOf(bandTag)
     const carousel = page.indexOf('<NewsCarousel')
+    const carouselEnd = page.indexOf('/>', carousel) + '/>'.length
+    const backToSchool = page.indexOf('<BackToSchoolPromo')
+    const holiday = page.indexOf('<HolidaySaleBanner')
     expect(band).toBeGreaterThan(-1)
-    expect(banner).toBeGreaterThan(band)
-    expect(banner).toBeLessThan(carousel)
-    // Nothing else renders between the band and the banner, or the banner and the hero.
+    expect(carousel).toBeGreaterThan(band)
+    // Mounted once, after the hero and before the other under-hero promos.
+    expect(page.indexOf(bannerTag, banner + 1)).toBe(-1)
+    expect(banner).toBeGreaterThan(carousel)
+    expect(banner).toBeLessThan(backToSchool)
+    expect(banner).toBeLessThan(holiday)
+    // Nothing renders between the hero and the banner, and the Factory Fresh
+    // band still sits directly above the hero.
     const strip = (s: string) => s.replace(/\{\/\*[\s\S]*?\*\/\}/g, '').trim()
-    expect(strip(page.slice(band + '<FactoryFreshBand storeslug={storeslug} />'.length, banner))).toBe('')
-    expect(strip(page.slice(banner + '<DallasChristmasConcertBanner storeslug={storeslug} />'.length, carousel))).toBe('')
+    expect(strip(page.slice(carouselEnd, banner))).toBe('')
+    expect(strip(page.slice(band + bandTag.length, carousel))).toBe('')
   })
 })
 

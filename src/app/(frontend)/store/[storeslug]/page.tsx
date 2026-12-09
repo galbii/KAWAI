@@ -311,14 +311,15 @@ async function StorefrontContent({ storeslug }: { storeslug: string }) {
             for other storefronts. A <p>, so the page keeps its one h1. */}
         <FactoryFreshBand storeslug={storeslug} />
 
-        {/* kawai-dallas-xmas-concert-banner (Chance, Dec 9, 2026): "A Very
-            Kawai Christmas" flyer + Get Tickets (Eventbrite, new tab), after
-            FactoryFreshBand and above the NewsCarousel hero. Dallas only;
-            renders nothing after the event ends (Dec 22, 2026, 8:00 PM CT). */}
-        <DallasChristmasConcertBanner storeslug={storeslug} />
-
         {/* News Carousel Section */}
         <NewsCarousel {...(storefrontData?.newsCarouselSection && { data: storefrontData.newsCarouselSection })} />
+
+        {/* kawai-dallas-xmas-concert-banner (Chance, Dec 9, 2026): "A Very
+            Kawai Christmas" flyer + Get Tickets (Eventbrite, new tab),
+            directly under the NewsCarousel hero (moved there Dec 9, 2026,
+            card 6b19b6ba). Dallas only; renders nothing after the event ends
+            (Dec 22, 2026, 8:00 PM CT). */}
+        <DallasChristmasConcertBanner storeslug={storeslug} />
 
         {/* Back to School campaign promo — under the hero; books in place,
             links to this store's campaign page; renders nothing after Sept 30 */}
