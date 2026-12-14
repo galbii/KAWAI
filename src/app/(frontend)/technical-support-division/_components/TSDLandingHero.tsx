@@ -275,6 +275,27 @@ export function TSDLandingHero({ groups }: { groups: GroupWindow[] }) {
         </Link>
       </motion.div>
 
+      {/* Technician application — a call to action under the hub frame, not another hub. */}
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, delay: 0.65, ease: [0.25, 0.46, 0.45, 0.94] }}
+        className="mt-12 flex w-full justify-center"
+      >
+        <Link
+          href="/technical-support-division/become-a-technician"
+          className="group inline-flex max-w-full items-center justify-center gap-3 bg-kawai-red px-8 py-4 text-center text-sm font-semibold tracking-wide text-white
+            hover:bg-kawai-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kawai-red
+            font-[family-name:var(--font-brand-sans)] transition-colors duration-300"
+        >
+          Become an Authorized Kawai Service Technician
+          <ArrowRight
+            aria-hidden="true"
+            className="h-4 w-4 flex-shrink-0 transition-transform duration-300 group-hover:translate-x-1"
+          />
+        </Link>
+      </motion.div>
+
     </div>
   )
 }

@@ -138,6 +138,7 @@ export function buildCspHeader(_isDev: boolean): string {
       // HubSpot
       'https://track.hubspot.com',
       'https://static.hsappstatic.net',
+      'https://forms-na1.hsforms.com', // hs-form-frame embed's load-counter pixel (counters.gif)
 
       // Kawai legacy CDN
       'https://kawaius.com',
