@@ -239,20 +239,21 @@ export const millenniumSignature = {
 } as const
 
 /**
- * Neotex — Kawai's premium key surface. Surfaced here because it answers a
- * common research question ("are Kawai keys plastic / ivory?") and distinguishes
- * what a player actually touches from the internal ABS-Carbon parts.
- * Facts per Kawai (cellulose-fiber, silica-filled, moisture-absorbing).
+ * NEOTEX — Kawai's keytops. Surfaced here because it answers a common research
+ * question ("are Kawai keys plastic / ivory?") and distinguishes what a player
+ * actually touches from the internal ABS-Carbon parts.
+ * Copy follows Kawai Japan's NEOTEX description (Dec 2026); keep
+ * claims to texture, slip resistance, crack resistance, sharps + naturals.
  */
 export const neotex = {
   eyebrow: 'What You Touch',
-  name: 'Neotex Key Surfaces',
+  name: 'NEOTEX Keytops',
   description:
-    'The ABS-Carbon composite is inside the action. The keys under your fingers are finished in Neotex — Kawai’s exclusive cellulose-fiber key surface with the understated texture of natural ivory and ebony. Its semi-porous, silica-filled finish absorbs the hand’s natural oils and perspiration for a secure grip through the most demanding passages, resists cracking and fading over decades, and stays static-free to shed dust.',
+    'The ABS-Carbon composite is inside the action. What your fingers touch is different. Our exclusive NEOTEX keytops material offers the smooth, understated texture of natural ivory and ebony, with a specially engineered semiporous surface, helping prevent slipping during play. NEOTEX resists cracking over years of use and is used for both the sharps and naturals, providing a consistent feel across the entire keyboard.',
   points: [
-    'Ivory-and-ebony feel, on both naturals and sharps',
-    'Absorbs moisture for a secure, slip-free touch',
-    'Resists cracking, fading, and static over years of play',
+    'The smooth, understated texture of ivory and ebony',
+    'Semiporous NEOTEX keytops help prevent slipping',
+    'Resists cracking; used on both sharps and naturals',
   ],
 } as const
 
@@ -269,7 +270,7 @@ export const techFaqs = [
   },
   {
     q: 'Will a Kawai action feel like plastic?',
-    a: 'No. Pianists consistently describe the Millennium III touch as fast, even, and grand-like. "ABS-Carbon" refers to what the internal action parts are engineered from — not the playing surface. The keys you actually touch are finished in Neotex, a cellulose-fiber surface with the understated texture of ivory and ebony that absorbs moisture for a secure grip.',
+    a: 'No. Pianists consistently describe the Millennium III touch as fast, even, and grand-like. "ABS-Carbon" refers to what the internal action parts are engineered from — not the playing surface. The keys you actually touch wear NEOTEX keytops, with the smooth, understated texture of ivory and ebony and a semiporous surface that helps prevent slipping during play.',
   },
   {
     q: 'Does the composite action hold up in humidity?',

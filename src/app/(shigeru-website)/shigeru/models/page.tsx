@@ -76,7 +76,7 @@ const standardFeatures = [
   'Nickel plated tuning pins',
   'Solid brass hardware',
   '10-year transferrable warranty',
-  'NEOTEX™ key surfaces',
+  'NEOTEX™ keytops',
   'Dual Pivot Damper Action',
   'Stretcher Over-Lap Integrated Design (SOLID)',
   'Final voicing by Master Piano Artisan (MPA)',

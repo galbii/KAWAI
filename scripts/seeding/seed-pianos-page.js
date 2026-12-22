@@ -15,7 +15,7 @@ const pianoPageSeedData = {
       name: "Acoustic Grand Pianos",
       description: "Professional grand pianos featuring advanced technology and superior craftsmanship",
       priceRange: "$45,000 - $185,000",
-      features: [{feature: "Millennium III Action"}, {feature: "Carbon Fiber Components"}, {feature: "Neotex Key Surface"}, {feature: "Konami Tuning Pins"}],
+      features: [{feature: "Millennium III Action"}, {feature: "Carbon Fiber Components"}, {feature: "NEOTEX Keytops"}, {feature: "Konami Tuning Pins"}],
       icon: "piano",
       badge: "Professional",
       highlight: "GX BLAK Performance Series"

@@ -127,7 +127,7 @@ export const PIANO_CATEGORIES: Record<PianoCategorySlug, CategoryConfig> = {
       'Millennium III Action Technology',
       'Carbon Fiber Components',
       'Premium European Spruce Soundboards',
-      'Neotex Key Surfaces',
+      'NEOTEX Keytops',
       'Konami Tuning Pins',
       'Extended Dynamic Range'
     ],

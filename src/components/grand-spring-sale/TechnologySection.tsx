@@ -17,9 +17,9 @@ const TECH_PILLARS = [
         <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />
       </svg>
     ),
-    title: 'NEOTEX Key Surface',
-    subtitle: 'Premium synthetic ivory & ebony',
-    body: 'NEOTEX, Kawai\'s proprietary key surface material, mimics the moisture-absorbing texture of real ivory without any of the ethical or durability concerns. Your fingertips stay gripped and controlled through long practice sessions — exactly as the key material should work.',
+    title: 'NEOTEX Keytops',
+    subtitle: 'The texture of ivory & ebony',
+    body: 'Our exclusive NEOTEX keytops material offers the smooth, understated texture of natural ivory and ebony, with a specially engineered semiporous surface, helping prevent slipping during play. NEOTEX resists cracking over years of use and is used for both the sharps and naturals, providing a consistent feel across the entire keyboard.',
   },
   {
     id: 'sound',

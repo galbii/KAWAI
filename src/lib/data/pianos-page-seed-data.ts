@@ -72,7 +72,7 @@ export const pianoPageSeedData = {
       features: [
         { feature: 'Millennium III Action' },
         { feature: 'Carbon Fiber Components' },
-        { feature: 'Neotex Key Surface' },
+        { feature: 'NEOTEX Keytops' },
         { feature: 'Konami Tuning Pins' }
       ],
       icon: 'piano',

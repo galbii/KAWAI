@@ -22,7 +22,7 @@ const fallbackPianoCategories = [
     description: "Professional grand pianos featuring advanced technology and superior craftsmanship",
     image: "/images/piano-categories/grand.jpg",
     priceRange: "$45,000 - $185,000",
-    features: ["Millennium III Action", "Carbon Fiber Components", "Neotex Key Surface", "Konami Tuning Pins"],
+    features: ["Millennium III Action", "Carbon Fiber Components", "NEOTEX Keytops", "Konami Tuning Pins"],
     icon: Piano,
     badge: "Professional",
     highlight: "GX BLAK Performance Series"
