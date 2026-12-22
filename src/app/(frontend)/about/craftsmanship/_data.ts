@@ -36,12 +36,12 @@ export const heroImage = brandImages.soundboard
 export const SEO = {
   title: 'How Kawai Pianos Are Made — Craftsmanship & Materials | Kawai',
   description:
-    'How Kawai pianos are made: the Ryuyo factory in Japan, solid spruce soundboards, the Millennium III action, Neotex key surfaces, and the Master Piano Artisans who hand-build every Shigeru Kawai concert grand.',
+    'How Kawai pianos are made: the Ryuyo factory in Japan, solid spruce soundboards, the Millennium III action, NEOTEX keytops, and the Master Piano Artisans who hand-build every Shigeru Kawai concert grand.',
   keywords: [
     'how Kawai pianos are made',
     'where are Kawai pianos made',
     'Kawai soundboard',
-    'Neotex key surface',
+    'NEOTEX keytops',
     'Master Piano Artisans',
     'Ryuyo factory',
     'Shigeru Kawai handmade',
@@ -105,7 +105,7 @@ export const factories = {
 
 /**
  * The material / process features, alternating image and text down the page.
- * The two "signature" material stories: the soundboard, and the action + Neotex.
+ * The two "signature" material stories: the soundboard, and the action + NEOTEX.
  */
 export const features: CraftFeature[] = [
   {
@@ -123,19 +123,19 @@ export const features: CraftFeature[] = [
   },
   {
     category: 'What You Touch',
-    title: 'The Millennium III action and Neotex key surfaces',
+    title: 'The Millennium III action and NEOTEX keytops',
     description:
-      'Under every key is the action — thousands of moving parts that carry the intent of your finger to the string. Kawai builds its grand action from ABS-Carbon composite in the Millennium III design: parts over 50% stronger than conventional wood that make the action roughly 25% faster, and that never swell or shrink with humidity, so a Kawai holds its regulation season after season where an all-wood action drifts out of adjustment. It is the reason a Kawai feels the same in a dry winter studio and a humid summer stage. What you actually touch is different again — the keys are surfaced in Neotex, Kawai’s exclusive cellulose-fibre finish with the understated texture of ivory and ebony, engineered for grip rather than gloss.',
+      'Under every key is the action — thousands of moving parts that carry the intent of your finger to the string. Kawai builds its grand action from ABS-Carbon composite in the Millennium III design: parts over 50% stronger than conventional wood that make the action roughly 25% faster, and that never swell or shrink with humidity, so a Kawai holds its regulation season after season where an all-wood action drifts out of adjustment. It is the reason a Kawai feels the same in a dry winter studio and a humid summer stage. What you actually touch is different again — NEOTEX keytops, Kawai’s exclusive keytop material with the smooth, understated texture of natural ivory and ebony and a specially engineered semiporous surface that helps prevent slipping during play.',
     points: [
       'ABS-Carbon action parts: stronger, faster, and impervious to humidity',
       'Independently tested at Cal Poly; over 50 years of composite refinement',
-      'Neotex surfaces on naturals and sharps, with an ivory-and-ebony feel',
-      'A semi-porous, silica-filled finish that absorbs moisture for a secure grip',
+      'NEOTEX keytops on sharps and naturals, for a consistent feel across the keyboard',
+      'Semiporous NEOTEX keytops help prevent slipping and resist cracking',
     ],
     link: { label: 'Inside the piano action', href: '/technology/piano-action' },
     image: brandImages.warmPianist,
     imageAlt: 'A pianist’s hands on Kawai keys',
-    mediaLabel: 'Neotex Key Surfaces',
+    mediaLabel: 'NEOTEX Keytops',
   },
 ]
 
@@ -155,7 +155,7 @@ export const artisans = {
 } as const
 
 /**
- * FAQ — mirrored into FAQPage JSON-LD. Covers where-made / handmade / Neotex.
+ * FAQ — mirrored into FAQPage JSON-LD. Covers where-made / handmade / NEOTEX.
  */
 export const faqs: Faq[] = [
   {
@@ -167,12 +167,12 @@ export const faqs: Faq[] = [
     a: 'Yes. Every Shigeru Kawai concert grand is hand-built in Japan by Kawai’s Master Piano Artisans, who select tone materials, hand-voice each instrument, and finish it individually before it leaves Ryuyo. Fewer than twenty SK-EX concert grands are produced each year for the entire world.',
   },
   {
-    q: 'What is a Neotex key surface?',
-    a: 'Neotex is Kawai’s exclusive keytop material, made of cellulose fibre, with the understated texture of natural ivory and ebony. Its semi-porous, silica-filled surface absorbs the hand’s oils and perspiration for a secure grip, and it resists cracking, fading, and static. It is used on both the naturals and the sharps of GX grands, K-series uprights, and Shigeru Kawai.',
+    q: 'What are NEOTEX keytops?',
+    a: 'Our exclusive NEOTEX keytops material offers the smooth, understated texture of natural ivory and ebony, with a specially engineered semiporous surface, helping prevent slipping during play. NEOTEX resists cracking over years of use and is used for both the sharps and naturals, providing a consistent feel across the entire keyboard. NEOTEX keytops are used on GX grands, K-series uprights, and Shigeru Kawai pianos.',
   },
   {
     q: 'Is a composite action as good as an all-wood one?',
-    a: 'For the things that matter in playing, it is stronger and more stable. Kawai’s ABS-Carbon action parts are over 50% stronger than conventional wood, make the grand action about 25% faster, and — because they do not absorb moisture — hold their factory regulation where wooden parts swell and drift. The composite is inside the action; the surface under your fingers is Neotex.',
+    a: 'For the things that matter in playing, it is stronger and more stable. Kawai’s ABS-Carbon action parts are over 50% stronger than conventional wood, make the grand action about 25% faster, and — because they do not absorb moisture — hold their factory regulation where wooden parts swell and drift. The composite is inside the action; the keytops under your fingers are NEOTEX.',
   },
 ]
 

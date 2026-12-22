@@ -436,7 +436,7 @@ const grandPianosFallback: CategoryFallbackData = {
           keyFeatures: [
             "7'0\" professional concert model",
             "Millennium III action with carbon fiber",
-            "NEOTEX synthetic ivory key tops",
+            "NEOTEX keytops on sharps and naturals",
             "Advanced composite materials",
             "Professional performance",
             "Concert quality sound"
@@ -682,7 +682,7 @@ const grandPianosFallback: CategoryFallbackData = {
       keyFeatures: [
         "6'7\" grand with rich, powerful tone",
         "Millennium III action technology with carbon fiber",
-        "NEOTEX synthetic ivory key tops",
+        "NEOTEX keytops on sharps and naturals",
         "Advanced composite materials",
         "Premium German strings",
         "Soft-close fallboard system"
@@ -717,7 +717,7 @@ const grandPianosFallback: CategoryFallbackData = {
         "5'11\" grand with remarkable projection",
         "Advanced Millennium III action with carbon fiber",
         "Carbon fiber reinforced components",
-        "NEOTEX key covering",
+        "NEOTEX keytops",
         "Optimized string scaling",
         "Premium cabinet finishes"
       ]

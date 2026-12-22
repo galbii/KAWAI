@@ -103,7 +103,7 @@ export function TechnicalSpecSheet({ model }: Props) {
       title: 'Keys & Action',
       rows: [
         { label: 'Action Mechanism', value: 'Millennium III ABS-Carbon' },
-        { label: 'Key Surfaces', value: 'NEOTEX™', note: 'White & black keys' },
+        { label: 'Keytops', value: 'NEOTEX™', note: 'Sharps & naturals' },
         { label: 'Pedals', value: 'Three', note: 'Damper · Sostenuto · Soft' },
       ],
     },

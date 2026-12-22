@@ -732,11 +732,11 @@ const FEATURED_PIANOS_DETAILED: FeaturedPianoDetailed[] = [
     id: 'cr45',
     name: 'CR-45 Crystal Grand',
     tagline: 'Ultra-exclusive transparent acrylic grand',
-    description: 'A symbol of luxury and exclusivity—the CR-45\'s transparent acrylic body offers a rare glimpse into piano mechanics, revealing hammers and strings in motion. This 185cm (6\'1") masterpiece features Millennium III ABS-Carbon action, concert-length key buttons, NEOTEX™ key surfaces, and a solid spruce soundboard.',
+    description: 'A symbol of luxury and exclusivity—the CR-45\'s transparent acrylic body offers a rare glimpse into piano mechanics, revealing hammers and strings in motion. This 185cm (6\'1") masterpiece features Millennium III ABS-Carbon action, concert-length key buttons, NEOTEX™ keytops, and a solid spruce soundboard.',
     highlights: [
       'Transparent acrylic reveals hammers & strings in motion',
       'Millennium III Action with ABS-Carbon fiber technology',
-      'Concert-length key buttons & NEOTEX™ moisture-absorbing keys',
+      'Concert-length key buttons & NEOTEX™ keytops on sharps and naturals',
       'Extended keysticks & vertically laminated bridge with solid maple cap',
       'Ultra-slow "Soft Fall" system & stepless angle music stand',
       '185cm (6\'1") with solid spruce soundboard & dual-duplex scaling'

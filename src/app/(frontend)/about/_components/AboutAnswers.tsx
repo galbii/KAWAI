@@ -35,7 +35,7 @@ export const aboutFaqs: AboutFaq[] = [
   },
   {
     q: 'What makes Kawai different from other piano brands?',
-    a: 'Kawai’s signature is engineering the piano action for consistency and endurance. Its Millennium III action pairs ABS-Carbon composite — the product of more than 50 years of materials research — with extended keysticks for faster repetition and a more stable touch, while Neotex key surfaces give a natural, moisture-wicking grip. It is a different philosophy from all-wood traditionalists: proven in the laboratory and felt under the fingers.',
+    a: 'Kawai’s signature is engineering the piano action for consistency and endurance. Its Millennium III action pairs ABS-Carbon composite — the product of more than 50 years of materials research — with extended keysticks for faster repetition and a more stable touch, while semiporous NEOTEX keytops help prevent slipping during play. It is a different philosophy from all-wood traditionalists: proven in the laboratory and felt under the fingers.',
   },
 ]
 
@@ -172,8 +172,8 @@ export default function AboutAnswers() {
             Kawai&rsquo;s signature is engineering the piano action for consistency and endurance. Its{' '}
             <AnswerLink href="/technology">Millennium III action</AnswerLink> pairs ABS-Carbon composite
             &mdash; the product of more than 50 years of materials research &mdash; with extended
-            keysticks for faster repetition and a more stable touch, while Neotex key surfaces give a
-            natural, moisture-wicking grip. It is a different philosophy from all-wood traditionalists:
+            keysticks for faster repetition and a more stable touch, while semiporous NEOTEX keytops
+            help prevent slipping during play. It is a different philosophy from all-wood traditionalists:
             proven in the laboratory and felt under the fingers.
           </dd>
         </div>

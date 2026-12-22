@@ -162,7 +162,7 @@ export default async function TechnologyPage() {
       </Section>
       <StatStrip stats={[...millenniumSignature.stats]} tone="pearl" />
 
-      {/* Neotex — what the player actually touches (separates surface from action) */}
+      {/* NEOTEX — what the player actually touches (separates keytops from action) */}
       <Section tone="white" maxWidth="max-w-5xl">
         <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
           <Reveal>
