@@ -111,6 +111,15 @@ const nextConfig: NextConfig = {
         destination: '/store/:storeslug/holiday-sale-event',
         permanent: true,
       },
+      // Dallas music school holiday landing rewritten (kawai-unwrap-joy-music,
+      // Dec 22, 2026): "The Gift of Music" → "Unwrap the Joy of Music". Dallas
+      // only — the old page showed Dallas copy on every store, and those other
+      // stores' /the-gift-of-music now 404.
+      {
+        source: '/store/dallas/the-gift-of-music',
+        destination: '/store/dallas/unwrap-the-joy-of-music',
+        permanent: true,
+      },
       // Legacy top-level category URLs from the pre-migration platform.
       // /digital-pianos is handled via CMS-managed redirect seed data; the other
       // three were missed during migration and were soft-404ing, dropping years

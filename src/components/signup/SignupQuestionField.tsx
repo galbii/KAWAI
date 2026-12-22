@@ -40,6 +40,7 @@ export function SignupQuestionField({ question, register, error }: Props) {
   ) : null
 
   const req = question.required ? ' *' : ''
+  const invalid = error ? true : undefined
 
   if (question.type === 'checkbox') {
     return (
@@ -49,6 +50,7 @@ export function SignupQuestionField({ question, register, error }: Props) {
             id={id}
             type="checkbox"
             aria-describedby={describedBy}
+            aria-invalid={invalid}
             {...register(question.name)}
             className="mt-0.5 h-4 w-4 rounded border-kawai-neutral text-kawai-red focus:ring-kawai-red/30"
           />
@@ -99,7 +101,7 @@ export function SignupQuestionField({ question, register, error }: Props) {
           {question.label}
           {req}
         </label>
-        <select id={id} aria-describedby={describedBy} {...register(question.name)} className={CONTROL}>
+        <select id={id} aria-describedby={describedBy} aria-invalid={invalid} {...register(question.name)} className={CONTROL}>
           <option value="">Please choose…</option>
           {(question.options ?? []).map((o) => (
             <option key={o.value} value={o.value}>
@@ -120,7 +122,7 @@ export function SignupQuestionField({ question, register, error }: Props) {
           {question.label}
           {req}
         </label>
-        <textarea id={id} rows={3} aria-describedby={describedBy} {...register(question.name)} className={CONTROL} />
+        <textarea id={id} rows={3} aria-describedby={describedBy} aria-invalid={invalid} {...register(question.name)} className={CONTROL} />
         {help}
         {errorEl}
       </div>
@@ -137,6 +139,7 @@ export function SignupQuestionField({ question, register, error }: Props) {
         id={id}
         type={question.type === 'date' ? 'date' : 'text'}
         aria-describedby={describedBy}
+        aria-invalid={invalid}
         {...register(question.name)}
         className={CONTROL}
       />

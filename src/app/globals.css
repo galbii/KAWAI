@@ -86,6 +86,15 @@
   --color-es60-kawai-red-light: #F5E6E7; /* Light red for backgrounds */
   --color-es60-kawai-red-accent: #E11922; /* Accent red for highlights */
 
+  /* Kawai Music School "Unwrap the Joy of Music" holiday campaign
+     (/store/dallas/unwrap-the-joy-of-music, Dec 2026). Cream 13.6:1 and gold
+     9.2:1 on evergreen; brand red on evergreen is 3.2:1, so red is decoration
+     only there and red TEXT on dark uses kawai-red-400. */
+  --color-kms-evergreen: #0E2A20;
+  --color-kms-evergreen-lift: #15392C;
+  --color-kms-cream: #F6F1E7;
+  --color-kms-gold: #D9C98A;
+
   /* ES60 Earthy Scale Extensions */
   --color-es60-earth-50: #FEFCF9;
   --color-es60-earth-100: #FAF8F5;
