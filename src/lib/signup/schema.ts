@@ -89,7 +89,9 @@ function questionSchema(question: SignupQuestion): z.ZodTypeAny {
       const free = z.string().trim()
       return required ? free.min(1, `${question.label} is required`) : free.optional()
     }
-    const choice = z.enum(values as [string, ...string[]])
+    // A readable message: Zod's default ("Invalid option: expected one of
+    // …") is announced verbatim to screen readers through role="alert".
+    const choice = z.enum(values as [string, ...string[]], { message: 'Please choose an option' })
     return required ? choice : blankAsMissing(choice)
   }
 

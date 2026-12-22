@@ -5,6 +5,11 @@ import { exclusiveSite, type SiteAvailability } from '@/lib/site-availability'
 import { SHIGERU_MODELS } from '@/app/(shigeru-website)/shigeru/_data/models'
 import { STORE_SALE_PATH } from '@/app/(frontend)/store/[storeslug]/holiday-sale-event/sale-path'
 import { HOLIDAY_SALE_PATH } from '@/app/(frontend)/holiday-sale-event/sale-path'
+import {
+  PATH as UNWRAP_JOY_PATH,
+  STORE_SLUG as UNWRAP_JOY_STORE,
+  isOfferLive as isUnwrapJoyLive,
+} from '@/lib/campaigns/unwrap-joy/config'
 
 // Regenerate every hour so CMS changes (new blog posts, artists, dealers) appear quickly
 export const revalidate = 3600
@@ -399,6 +404,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           lastModified: new Date(s.updatedAt),
           usOnly: true,
         })
+        // Kawai Music School "Unwrap the Joy of Music" (Dallas only), listed
+        // while the offer runs (kawai-unwrap-joy-music).
+        if (s.slug === UNWRAP_JOY_STORE && isUnwrapJoyLive(new Date())) {
+          add(UNWRAP_JOY_PATH, {
+            changeFrequency: 'weekly',
+            priority: 0.6,
+            lastModified: new Date(s.updatedAt),
+            usOnly: true,
+          })
+        }
         // Rental inquiry page — only exists when a rental program is enabled
         if (s.pianoRentalsEnabled || s.facilityRentalsEnabled) {
           add(`/store/${s.slug}/rentals`, {
