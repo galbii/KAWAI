@@ -166,8 +166,8 @@ export function ShowroomLocation({ data = DEFAULT_SHOWROOM_DATA }: ShowroomLocat
                       <ul className="space-y-1 text-kawai-black/80">
                         {data.holidayClosures.map((closure, index) => (
                           <li key={index} className="flex justify-between gap-4">
-                            <span>{closure.label ?? 'Closed'}</span>
-                            <span className="font-medium text-kawai-black">{closure.dates}</span>
+                            <span className="min-w-0">{closure.label ?? 'Closed'}</span>
+                            <span className="shrink-0 whitespace-nowrap font-medium text-kawai-black">{closure.dates}</span>
                           </li>
                         ))}
                       </ul>
