@@ -41,7 +41,11 @@ export function isOfferLive(now: Date = new Date()): boolean {
  */
 export const DIRECTOR_INBOX = 'ahakimi@kawaius.com'
 
-export const SHOPIFY_TAGS = ['music-school', 'unwrap-joy-2026']
+/**
+ * The only tags a lead's Shopify customer gets. Kept to two on purpose (client
+ * request, Dec 2026): ad attribution goes in the lead email, not Shopify tags.
+ */
+export const SHOPIFY_TAGS = ['unwrap-joy-2026', `store-${STORE_SLUG}`]
 
 // CLIENT TBD: cello and guitar have no faculty in the CMS yet. The page lists
 // the instruments only and makes no claim about who teaches them.

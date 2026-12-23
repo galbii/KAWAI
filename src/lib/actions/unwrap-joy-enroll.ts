@@ -7,9 +7,7 @@ import { denormalizeAnswers } from '@/lib/signup/answers'
 import { buildSubmissionId } from '@/lib/signup/submission-id'
 import { sendSignupNotification, sendLeadConfirmation } from '@/lib/signup/notify'
 import { extractConfirmationLocation } from '@/lib/signup/confirmation-content'
-import { buildSignupTags } from '@/lib/signup/shopify-tags'
 import { syncSignupLeadToShopify } from '@/lib/signup/shopify'
-import { siteTags } from '@/lib/shopify/site-tags'
 import {
   BENEFITS,
   CAMPAIGN_SLUG,
@@ -138,7 +136,7 @@ export async function submitUnwrapJoyEnrollment(input: {
           firstName,
           lastName,
           phone,
-          tags: buildSignupTags([...SHOPIFY_TAGS, ...utm], CAMPAIGN_SLUG, STORE_SLUG, await siteTags()),
+          tags: [...SHOPIFY_TAGS],
           acceptsMarketing: values.newsOptIn === true,
         }).catch((error) => {
           console.error('[unwrap-joy] Shopify dispatch failed:', error)
